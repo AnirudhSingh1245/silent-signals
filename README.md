@@ -78,3 +78,21 @@ src/main/java/com/silentsignals/
 src/main/resources/      css/dark-theme.css and db/schema.sql
 src/test/java/           JUnit tests
 ```
+
+## Download
+
+Get the latest version from the [Releases page](https://github.com/AnirudhSingh1245/silent-signals/releases/latest).
+Under **Assets**, download `SilentSignals-v1.0.0.zip`.
+
+## Setup on your computer
+
+1. Install **JDK 21** from https://adoptium.net (choose version 21, Windows x64 installer).
+2. Extract the zip to any folder, for example `C:\Projects`.
+3. Install **IntelliJ IDEA Community Edition** from https://www.jetbrains.com/idea/download.
+4. In IntelliJ choose **File > Open** and select the extracted `SilentSignals` folder (the one containing `pom.xml`).
+5. Wait until Maven finishes loading. If asked, set the project SDK to JDK 21 under **File > Project Structure**.
+6. Open `src/main/java/com/silentsignals/Launcher.java` and click the green run button next to `main`.
+   Run `Launcher`, not `App`.
+7. Optional: open a terminal in IntelliJ and run `mvn test` to check that all 15 tests pass.
+
+The database is created automatically at `%LOCALAPPDATA%\SilentSignals\silentsignals.db`.
