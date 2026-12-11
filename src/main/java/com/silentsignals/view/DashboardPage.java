@@ -3,6 +3,8 @@ package com.silentsignals.view;
 import com.silentsignals.model.ActivityRecord;
 import com.silentsignals.model.MonitoringStatus;
 import com.silentsignals.model.PatternSummary;
+import com.silentsignals.model.WorkflowDetail;
+import com.silentsignals.model.WorkflowSummary;
 import com.silentsignals.service.ActivityService;
 import com.silentsignals.service.PatternService;
 import com.silentsignals.service.SettingsService;
@@ -13,6 +15,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TableView;
@@ -47,6 +50,7 @@ public class DashboardPage extends BasePage {
     private final StatCard statusCard = new StatCard("Monitoring", "shield", "#8b6cff");
 
     private final WorkflowMapPane mapPane = new WorkflowMapPane();
+    private final ComboBox<WorkflowSummary> workflowPicker = new ComboBox<>();
     private final TableView<PatternSummary> patternTable = new TableView<>();
     private final ActivityMixChart mixChart = new ActivityMixChart();
     private final DayBars dayBars = new DayBars();
@@ -95,6 +99,30 @@ public class DashboardPage extends BasePage {
                 mutedLabel("No suggestions yet. They appear after enough activity is recorded."));
         recentList.setPlaceholder(mutedLabel("No activity recorded yet."));
 
+        workflowPicker.setPromptText("Choose a saved workflow");
+        workflowPicker.setMaxWidth(280);
+        workflowPicker.setConverter(new javafx.util.StringConverter<>() {
+            @Override
+            public String toString(WorkflowSummary workflow) {
+                return workflow == null ? "" : workflow.name();
+            }
+
+            @Override
+            public WorkflowSummary fromString(String value) {
+                return null;
+            }
+        });
+        workflowPicker.setOnAction(e -> {
+            WorkflowSummary selected = workflowPicker.getValue();
+            if (selected != null) {
+                workflowService.getDetail(selected.id()).ifPresent(mapPane::setWorkflow);
+            }
+        });
+        Label mapPickerLabel = new Label("Saved workflow");
+        mapPickerLabel.getStyleClass().add("muted");
+        HBox mapToolbar = new HBox(10, mapPickerLabel, workflowPicker);
+        mapToolbar.setAlignment(Pos.CENTER_LEFT);
+
         // Main column: stat tiles, map, bottom row
         HBox statsRow = new HBox(14, activityCard, patternCard, workflowCard, statusCard);
 
@@ -112,7 +140,7 @@ public class DashboardPage extends BasePage {
         bottomRow.setPrefHeight(190);
         bottomRow.setMaxHeight(190);
 
-        VBox mainColumn = new VBox(16, statsRow, mapPane, bottomRow);
+        VBox mainColumn = new VBox(10, statsRow, mapToolbar, mapPane, bottomRow);
         VBox.setVgrow(mapPane, Priority.ALWAYS);
         HBox.setHgrow(mainColumn, Priority.ALWAYS);
 
@@ -148,12 +176,30 @@ public class DashboardPage extends BasePage {
 
         List<PatternSummary> activePatterns = patternService.getActive(5);
         patternTable.setItems(FXCollections.observableArrayList(activePatterns));
+        List<WorkflowSummary> savedWorkflows = workflowService.getAll();
+        workflowPicker.setItems(FXCollections.observableArrayList(savedWorkflows));
+        workflowPicker.setDisable(savedWorkflows.isEmpty());
+        workflowPicker.setVisible(activePatterns.isEmpty());
+        workflowPicker.setManaged(activePatterns.isEmpty());
+
         if (activePatterns.isEmpty()) {
-            workflowService.getAll().stream()
-                    .findFirst()
-                    .flatMap(workflow -> workflowService.getDetail(workflow.id()))
-                    .ifPresentOrElse(mapPane::setWorkflow, mapPane::clearFlow);
+            WorkflowSummary selectedWorkflow = workflowPicker.getValue();
+            if (selectedWorkflow == null || savedWorkflows.stream()
+                    .noneMatch(workflow -> workflow.id() == selectedWorkflow.id())) {
+                selectedWorkflow = savedWorkflows.isEmpty() ? null : savedWorkflows.get(0);
+                workflowPicker.setValue(selectedWorkflow);
+            }
+            if (selectedWorkflow == null) {
+                mapPane.clearFlow();
+            } else {
+                workflowService.getDetail(selectedWorkflow.id()).ifPresentOrElse(
+                        mapPane::setWorkflow, mapPane::clearFlow);
+            }
         } else {
+            WorkflowSummary selectedWorkflow = workflowPicker.getValue();
+            if (selectedWorkflow != null) {
+                workflowPicker.setValue(null);
+            }
             PatternSummary selected = patternTable.getSelectionModel().getSelectedItem();
             PatternSummary toShow = (selected != null && activePatterns.stream().anyMatch(p -> p.id() == selected.id()))
                     ? selected
