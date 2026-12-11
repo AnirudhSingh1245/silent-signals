@@ -149,7 +149,10 @@ public class DashboardPage extends BasePage {
         List<PatternSummary> activePatterns = patternService.getActive(5);
         patternTable.setItems(FXCollections.observableArrayList(activePatterns));
         if (activePatterns.isEmpty()) {
-            mapPane.setFlow(null, List.of());
+            workflowService.getAll().stream()
+                    .findFirst()
+                    .flatMap(workflow -> workflowService.getDetail(workflow.id()))
+                    .ifPresentOrElse(mapPane::setWorkflow, mapPane::clearFlow);
         } else {
             PatternSummary selected = patternTable.getSelectionModel().getSelectedItem();
             PatternSummary toShow = (selected != null && activePatterns.stream().anyMatch(p -> p.id() == selected.id()))
