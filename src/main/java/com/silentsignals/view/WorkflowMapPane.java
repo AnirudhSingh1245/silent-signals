@@ -3,20 +3,22 @@ package com.silentsignals.view;
 import com.silentsignals.model.ActivityType;
 import com.silentsignals.model.PatternEvent;
 import com.silentsignals.model.PatternSummary;
+import com.silentsignals.model.WorkflowAction;
+import com.silentsignals.model.WorkflowActionType;
+import com.silentsignals.model.WorkflowDetail;
 import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 
 import java.util.List;
 
-/** The "Workflow map" panel: draws a detected workflow as a flow diagram, or an empty-state outline. */
+/** Displays a real detected pattern or saved workflow as an ordered flow diagram. */
 public class WorkflowMapPane extends Pane {
 
     private static final double NODE_W = 128;
@@ -25,32 +27,44 @@ public class WorkflowMapPane extends Pane {
     private final Canvas canvas = new Canvas();
     private PatternSummary activePattern;
     private List<PatternEvent> activeSteps = List.of();
+    private WorkflowDetail activeWorkflow;
 
     public WorkflowMapPane() {
         getStyleClass().add("panel");
         setMinSize(0, 180);
 
-        canvas.setManaged(false); // layout ignores it, so it cannot block shrinking
+        canvas.setManaged(false);
         Label title = new Label("Workflow map");
         title.getStyleClass().add("section-title");
         title.setLayoutX(18);
         title.setLayoutY(14);
         getChildren().addAll(canvas, title);
 
-        Rectangle clip = new Rectangle();
-        clip.setArcWidth(28);
-        clip.setArcHeight(28);
-        clip.widthProperty().bind(widthProperty());
-        clip.heightProperty().bind(heightProperty());
-        setClip(clip);
-
         widthProperty().addListener((obs, oldValue, newValue) -> redraw());
         heightProperty().addListener((obs, oldValue, newValue) -> redraw());
     }
 
+    /** Shows the ordered steps of a detected activity pattern. */
     public void setFlow(PatternSummary pattern, List<PatternEvent> steps) {
-        this.activePattern = pattern;
-        this.activeSteps = steps != null ? List.copyOf(steps) : List.of();
+        activePattern = pattern;
+        activeSteps = steps != null ? List.copyOf(steps) : List.of();
+        activeWorkflow = null;
+        redraw();
+    }
+
+    /** Shows the actual saved actions of a workflow. */
+    public void setWorkflow(WorkflowDetail workflow) {
+        activeWorkflow = workflow;
+        activePattern = null;
+        activeSteps = List.of();
+        redraw();
+    }
+
+    /** Clears the diagram and displays its honest empty state. */
+    public void clearFlow() {
+        activePattern = null;
+        activeSteps = List.of();
+        activeWorkflow = null;
         redraw();
     }
 
@@ -67,7 +81,6 @@ public class WorkflowMapPane extends Pane {
         gc.clearRect(0, 0, w, h);
         gc.setLineDashes((double[]) null);
 
-        // grid
         gc.setStroke(Color.web("#162244", 0.7));
         gc.setLineWidth(1);
         for (double x = 0; x < w; x += 28) {
@@ -77,15 +90,16 @@ public class WorkflowMapPane extends Pane {
             gc.strokeLine(0, y + 0.5, w, y + 0.5);
         }
 
-        if (activePattern == null || activeSteps.isEmpty()) {
-            drawPlaceholder(gc, w, h);
-            return;
+        if (activeWorkflow != null && !activeWorkflow.actions().isEmpty()) {
+            drawWorkflow(gc, w, h);
+        } else if (activePattern != null && !activeSteps.isEmpty()) {
+            drawPattern(gc, w, h);
+        } else {
+            drawEmptyState(gc, w, h);
         }
-
-        drawRealFlow(gc, w, h);
     }
 
-    private void drawRealFlow(GraphicsContext gc, double w, double h) {
+    private void drawPattern(GraphicsContext gc, double w, double h) {
         int count = activeSteps.size();
         double marginX = 32;
         double availableW = Math.max(200, w - marginX * 2);
@@ -98,54 +112,72 @@ public class WorkflowMapPane extends Pane {
         for (int i = 0; i < count; i++) {
             PatternEvent step = activeSteps.get(i);
             double x = startX + i * (nodeW + gap);
-            double yOffset = (count >= 4 && i % 2 == 1) ? -14 : (count >= 4 && i % 2 == 0 ? 14 : 0);
+            double yOffset = (count >= 4 && i % 2 == 1) ? -14 : (count >= 4 ? 14 : 0);
             double y = centerY - NODE_H / 2 + yOffset;
 
             if (i > 0) {
                 double prevX = startX + (i - 1) * (nodeW + gap) + nodeW;
-                double prevOffset = (count >= 4 && (i - 1) % 2 == 1) ? -14 : (count >= 4 && (i - 1) % 2 == 0 ? 14 : 0);
-                double prevY = centerY + prevOffset;
-                double nextY = y + NODE_H / 2;
-                drawSolidConnector(gc, prevX, prevY, x, nextY);
+                double prevOffset = (count >= 4 && (i - 1) % 2 == 1) ? -14 : (count >= 4 ? 14 : 0);
+                drawConnector(gc, prevX, centerY + prevOffset, x, y + NODE_H / 2);
             }
 
             String colorHex = step.eventType() == ActivityType.APP_LAUNCH
                     ? (i == 0 ? "#2dd4a0" : "#4b8bff")
                     : "#8b6cff";
             String kindTag = step.eventType() == ActivityType.APP_LAUNCH ? "App launch" : "File signal";
-            drawSolidNode(gc, x, y, nodeW, step.displayLabel(), kindTag, colorHex);
+            drawNode(gc, x, y, nodeW, step.displayLabel(), kindTag, colorHex);
         }
 
-        gc.setFill(Color.web("#b4c6f5"));
-        gc.setFont(Font.font("Segoe UI", 12));
-        gc.setTextAlign(TextAlignment.CENTER);
-        gc.setTextBaseline(VPos.CENTER);
-        String caption = activePattern.name()
-                + "  \u00B7  Score " + activePattern.recurrenceScore()
-                + "  \u00B7  Seen " + activePattern.occurrenceCount() + " times";
-        gc.fillText(caption, w / 2, h - 20);
+        drawCaption(gc, w, h, activePattern.name()
+                + "  ·  " + activePattern.occurrenceCount() + " repetitions detected");
     }
 
-    private void drawPlaceholder(GraphicsContext gc, double w, double h) {
-        if (w >= 760 && h >= 250) {
-            double ox = Math.max(24, (w - 690) / 2);
-            double oy = Math.max(48, (h - 190) / 2 - 20);
-            drawDashedConnectors(gc, ox, oy);
-            drawDashedNode(gc, ox, oy + 60, 120, "App launch", "#2dd4a0");
-            drawDashedNode(gc, ox + 190, oy + 60, 120, "App launch", "#4b8bff");
-            drawDashedNode(gc, ox + 370, oy, 120, "File opened", "#8b6cff");
-            drawDashedNode(gc, ox + 370, oy + 130, 120, "Folder event", "#8b6cff");
-            drawDashedNode(gc, ox + 580, oy + 60, 110, "Workflow", "#2dd4a0");
+    private void drawWorkflow(GraphicsContext gc, double w, double h) {
+        List<WorkflowAction> actions = activeWorkflow.actions();
+        int count = actions.size();
+        double marginX = 32;
+        double availableW = Math.max(200, w - marginX * 2);
+        double nodeW = Math.min(NODE_W, Math.max(78, (availableW - (count - 1) * 20.0) / count));
+        double gap = count > 1 ? Math.min(34, Math.max(10, (availableW - count * nodeW) / (count - 1))) : 0;
+        double totalW = count * nodeW + (count - 1) * gap;
+        double startX = (w - totalW) / 2;
+        double centerY = h / 2 - 6;
+
+        for (int i = 0; i < count; i++) {
+            WorkflowAction action = actions.get(i);
+            double x = startX + i * (nodeW + gap);
+            double yOffset = (count >= 4 && i % 2 == 1) ? -14 : (count >= 4 ? 14 : 0);
+            double y = centerY - NODE_H / 2 + yOffset;
+
+            if (i > 0) {
+                double prevX = startX + (i - 1) * (nodeW + gap) + nodeW;
+                double prevOffset = (count >= 4 && (i - 1) % 2 == 1) ? -14 : (count >= 4 ? 14 : 0);
+                drawConnector(gc, prevX, centerY + prevOffset, x, y + NODE_H / 2);
+            }
+
+            boolean isApp = action.actionType() == WorkflowActionType.OPEN_APPLICATION;
+            String colorHex = isApp ? (i == 0 ? "#2dd4a0" : "#4b8bff") : "#8b6cff";
+            String label = actionLabel(action);
+            drawNode(gc, x, y, nodeW, label, isApp ? "Open application" : "Open file", colorHex);
         }
 
-        gc.setFill(Color.web("#8b9bc4"));
-        gc.setFont(Font.font("Segoe UI", 13));
-        gc.setTextAlign(TextAlignment.CENTER);
-        gc.setTextBaseline(VPos.CENTER);
-        gc.fillText("Your first detected workflow will be drawn here as a flow.", w / 2, h - 22);
+        drawCaption(gc, w, h, activeWorkflow.name() + "  ·  " + count + " ordered action(s)");
     }
 
-    private void drawSolidConnector(GraphicsContext gc, double x1, double y1, double x2, double y2) {
+    private static String actionLabel(WorkflowAction action) {
+        if (action.actionType() == WorkflowActionType.OPEN_APPLICATION) {
+            return action.appDisplayName() != null ? action.appDisplayName() : "Application";
+        }
+        String path = action.filePath();
+        if (path == null || path.isBlank()) {
+            return "File";
+        }
+        String normalized = path.replace('\\\\', '/');
+        int slash = normalized.lastIndexOf('/');
+        return slash >= 0 ? normalized.substring(slash + 1) : normalized;
+    }
+
+    private void drawConnector(GraphicsContext gc, double x1, double y1, double x2, double y2) {
         gc.setStroke(Color.web("#4b8bff", 0.85));
         gc.setLineWidth(2);
         gc.setLineDashes((double[]) null);
@@ -154,17 +186,13 @@ public class WorkflowMapPane extends Pane {
         gc.moveTo(x1, y1);
         gc.bezierCurveTo(midX, y1, midX, y2, x2, y2);
         gc.stroke();
-
-        // Small arrowhead
         gc.setFill(Color.web("#4b8bff"));
-        gc.fillPolygon(
-                new double[]{x2 - 6, x2, x2 - 6},
-                new double[]{y2 - 4, y2, y2 + 4},
-                3);
+        gc.fillPolygon(new double[]{x2 - 6, x2, x2 - 6},
+                new double[]{y2 - 4, y2, y2 + 4}, 3);
     }
 
-    private void drawSolidNode(GraphicsContext gc, double x, double y, double width,
-                               String label, String sublabel, String colorHex) {
+    private void drawNode(GraphicsContext gc, double x, double y, double width,
+                          String label, String sublabel, String colorHex) {
         gc.setFill(Color.web(colorHex, 0.16));
         gc.fillRoundRect(x, y, width, NODE_H, 12, 12);
         gc.setStroke(Color.web(colorHex, 0.9));
@@ -172,7 +200,7 @@ public class WorkflowMapPane extends Pane {
         gc.setLineDashes((double[]) null);
         gc.strokeRoundRect(x, y, width, NODE_H, 12, 12);
 
-        String trimmed = label.length() > 16 ? label.substring(0, 14) + "\u2026" : label;
+        String trimmed = label.length() > 16 ? label.substring(0, 14) + "…" : label;
         gc.setFill(Color.web("#f0f4ff"));
         gc.setFont(Font.font("Segoe UI", FontWeight.BOLD, 12));
         gc.setTextAlign(TextAlignment.CENTER);
@@ -184,39 +212,23 @@ public class WorkflowMapPane extends Pane {
         gc.fillText(sublabel, x + width / 2, y + NODE_H / 2 + 10);
     }
 
-    private void drawDashedConnectors(GraphicsContext gc, double ox, double oy) {
-        gc.setStroke(Color.web("#3a4f8a"));
-        gc.setLineWidth(1.5);
-        gc.setLineDashes(4, 5);
-        gc.strokeLine(ox + 120, oy + 90, ox + 190, oy + 90);
-        dashedCurve(gc, ox + 310, oy + 90, ox + 370, oy + 30);
-        dashedCurve(gc, ox + 310, oy + 90, ox + 370, oy + 160);
-        dashedCurve(gc, ox + 490, oy + 30, ox + 580, oy + 90);
-        dashedCurve(gc, ox + 490, oy + 160, ox + 580, oy + 90);
-    }
-
-    private void dashedCurve(GraphicsContext gc, double x1, double y1, double x2, double y2) {
-        double midX = (x1 + x2) / 2;
-        gc.beginPath();
-        gc.moveTo(x1, y1);
-        gc.bezierCurveTo(midX, y1, midX, y2, x2, y2);
-        gc.stroke();
-    }
-
-    private void drawDashedNode(GraphicsContext gc, double x, double y, double width,
-                                String label, String colorHex) {
-        gc.setFill(Color.web(colorHex, 0.08));
-        gc.fillRoundRect(x, y, width, 60, 12, 12);
-        gc.setStroke(Color.web(colorHex, 0.55));
-        gc.setLineWidth(1.5);
-        gc.setLineDashes(5, 4);
-        gc.strokeRoundRect(x, y, width, 60, 12, 12);
-
-        gc.setLineDashes((double[]) null);
-        gc.setFill(Color.web("#9fb0d9"));
+    private void drawCaption(GraphicsContext gc, double w, double h, String caption) {
+        gc.setFill(Color.web("#b4c6f5"));
         gc.setFont(Font.font("Segoe UI", 12));
         gc.setTextAlign(TextAlignment.CENTER);
         gc.setTextBaseline(VPos.CENTER);
-        gc.fillText(label, x + width / 2, y + 30);
+        gc.fillText(caption, w / 2, h - 20);
+    }
+
+    private void drawEmptyState(GraphicsContext gc, double w, double h) {
+        gc.setFill(Color.web("#b4c6f5"));
+        gc.setFont(Font.font("Segoe UI", FontWeight.BOLD, 15));
+        gc.setTextAlign(TextAlignment.CENTER);
+        gc.setTextBaseline(VPos.CENTER);
+        gc.fillText("No workflow to display yet", w / 2, h / 2 - 10);
+
+        gc.setFill(Color.web("#8b9bc4"));
+        gc.setFont(Font.font("Segoe UI", 12));
+        gc.fillText("Create a workflow or scan activity for recurring patterns.", w / 2, h / 2 + 18);
     }
 }
