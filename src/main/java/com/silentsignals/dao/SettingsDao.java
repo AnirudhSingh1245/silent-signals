@@ -10,7 +10,7 @@ import java.sql.Statement;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Reads the key/value rows of the user_settings table. */
+/** Reads and writes the key/value rows of the user_settings table. */
 public class SettingsDao {
 
     private final DatabaseManager databaseManager;
@@ -48,6 +48,26 @@ public class SettingsDao {
             }
         } catch (SQLException e) {
             throw new DataAccessException("Could not read setting " + key, e);
+        }
+    }
+
+    /** Inserts or updates a setting value. */
+    public void set(String key, String value) {
+        String sql = """
+                INSERT INTO user_settings (setting_key, setting_value, updated_at)
+                VALUES (?, ?, ?)
+                ON CONFLICT(setting_key) DO UPDATE SET
+                    setting_value = excluded.setting_value,
+                    updated_at = excluded.updated_at
+                """;
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, key);
+            statement.setString(2, value);
+            statement.setLong(3, System.currentTimeMillis());
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not save setting " + key, e);
         }
     }
 }
