@@ -41,12 +41,6 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-java -version 2>&1 | findstr /R /C:"version ""21" /C:"version ""[2-9][2-9]"
-if errorlevel 1 (
-    echo Please install Java 21 or later before running Silent Signals.
-    pause
-    exit /b 1
-)
 java -cp "SilentSignals.jar;libs/*" com.silentsignals.App
 if errorlevel 1 (
     echo Silent Signals closed with an error.
