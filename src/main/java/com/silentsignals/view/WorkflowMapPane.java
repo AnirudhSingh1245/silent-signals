@@ -172,7 +172,7 @@ public class WorkflowMapPane extends Pane {
         if (path == null || path.isBlank()) {
             return "File";
         }
-        String normalized = path.replace('\\\\', '/');
+        String normalized = path.replace('\\', '/');
         int slash = normalized.lastIndexOf('/');
         return slash >= 0 ? normalized.substring(slash + 1) : normalized;
     }
