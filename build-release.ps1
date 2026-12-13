@@ -4,72 +4,90 @@ $projectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $projectRoot
 
 Write-Host "Building Silent Signals..." -ForegroundColor Cyan
-mvn clean package
-if ($LASTEXITCODE -ne 0) {
-    throw "Maven packaging failed."
-}
+mvn --batch-mode --no-transfer-progress clean package
+if ($LASTEXITCODE -ne 0) { throw "Maven packaging failed." }
 
-$version = "1.0.0"
+if (-not $env:JAVA_HOME) { throw "JAVA_HOME is not set. Configure a 64-bit JDK 21." }
+$jpackage = Join-Path $env:JAVA_HOME "bin\jpackage.exe"
+$jmods = Join-Path $env:JAVA_HOME "jmods"
+if (-not (Test-Path $jpackage)) { throw "jpackage.exe was not found: $jpackage" }
+if (-not (Test-Path $jmods)) { throw "JDK jmods directory was not found: $jmods" }
+
 $targetDir = Join-Path $projectRoot "target"
 $stagingRoot = Join-Path $projectRoot "dist"
-$packageName = "SilentSignals-v$version-windows"
-$stagingDir = Join-Path $stagingRoot $packageName
-$libsDir = Join-Path $stagingDir "libs"
+$inputDir = Join-Path $stagingRoot "jpackage-input"
+$javafxModulesDir = Join-Path $targetDir "javafx-modules"
+$appImageDir = Join-Path $stagingRoot "SilentSignals"
 $jarPath = Join-Path $targetDir "silent-signals-1.0-SNAPSHOT.jar"
+$sqliteJar = Join-Path $targetDir "libs\sqlite-jdbc-3.46.1.3.jar"
 
-if (-not (Test-Path $jarPath)) {
-    throw "Application JAR not found: $jarPath"
-}
-if (-not (Test-Path (Join-Path $targetDir "libs"))) {
-    throw "Runtime dependency folder not found. Check the Maven dependency plugin configuration."
-}
+if (-not (Test-Path $jarPath)) { throw "Application JAR not found: $jarPath" }
+if (-not (Test-Path $sqliteJar)) { throw "SQLite JDBC runtime dependency not found: $sqliteJar" }
 
-if (Test-Path $stagingDir) {
-    Remove-Item $stagingDir -Recurse -Force
-}
-New-Item -ItemType Directory -Path $libsDir -Force | Out-Null
-Copy-Item $jarPath (Join-Path $stagingDir "SilentSignals.jar")
-Copy-Item (Join-Path $targetDir "libs\*") $libsDir -Recurse -Force
-
-$launcher = @'
-@echo off
-setlocal
-cd /d "%~dp0"
-where java >nul 2>nul
-if errorlevel 1 (
-    echo Java 21 or later was not found. Install a JDK/JRE 21 and try again.
-    pause
-    exit /b 1
+$javafxJarNames = @(
+    "javafx-base-21.0.5-win.jar",
+    "javafx-graphics-21.0.5-win.jar",
+    "javafx-controls-21.0.5-win.jar",
+    "javafx-fxml-21.0.5-win.jar"
 )
-java --module-path "libs/javafx-base-21.0.5-win.jar;libs/javafx-graphics-21.0.5-win.jar;libs/javafx-controls-21.0.5-win.jar;libs/javafx-fxml-21.0.5-win.jar" --add-modules javafx.controls,javafx.fxml -cp "SilentSignals.jar;libs/sqlite-jdbc-3.46.1.3.jar" com.silentsignals.App
-if errorlevel 1 (
-    echo Silent Signals closed with an error.
-    pause
+foreach ($name in $javafxJarNames) {
+    if (-not (Test-Path (Join-Path $targetDir "libs\$name"))) {
+        throw "Required Windows JavaFX module not found: $name"
+    }
+}
+
+if (Test-Path $inputDir) { Remove-Item $inputDir -Recurse -Force }
+if (Test-Path $javafxModulesDir) { Remove-Item $javafxModulesDir -Recurse -Force }
+if (Test-Path $appImageDir) { Remove-Item $appImageDir -Recurse -Force }
+New-Item -ItemType Directory -Path $inputDir -Force | Out-Null
+New-Item -ItemType Directory -Path $javafxModulesDir -Force | Out-Null
+
+Copy-Item $jarPath (Join-Path $inputDir "SilentSignals.jar")
+Copy-Item $sqliteJar $inputDir
+foreach ($name in $javafxJarNames) {
+    Copy-Item (Join-Path $targetDir "libs\$name") $javafxModulesDir
+}
+
+Write-Host "Creating self-contained Windows application image..." -ForegroundColor Cyan
+$jpackageArgs = @(
+    "--type", "app-image",
+    "--name", "SilentSignals",
+    "--app-version", "1.1.0",
+    "--vendor", "Anirudh Singh",
+    "--input", $inputDir,
+    "--dest", $stagingRoot,
+    "--main-jar", "SilentSignals.jar",
+    "--main-class", "com.silentsignals.App",
+    "--module-path", "$jmods;$javafxModulesDir",
+    "--add-modules", "javafx.controls,javafx.fxml,java.sql,java.logging"
 )
-endlocal
-'@
-Set-Content -Path (Join-Path $stagingDir "Run-SilentSignals.bat") -Value $launcher -Encoding ASCII
+& $jpackage @jpackageArgs
+if ($LASTEXITCODE -ne 0) { throw "jpackage failed to create the Windows application image." }
+
+$exePath = Join-Path $appImageDir "SilentSignals.exe"
+if (-not (Test-Path $exePath)) { throw "Expected application launcher was not created: $exePath" }
+if (-not (Test-Path (Join-Path $appImageDir "runtime"))) { throw "Bundled Java runtime was not created." }
 
 $readme = @'
-Silent Signals - Windows distribution
+Silent Signals 1.1.0 - Windows application
 
-1. Install Java 21 or later (64-bit).
-2. Extract this folder to a location you can write to.
-3. Double-click Run-SilentSignals.bat.
+1. Extract the complete ZIP folder.
+2. Double-click SilentSignals.exe to launch the application.
+
+The package includes its own Java runtime. Java does not need to be installed separately.
+Keep the app, app folder, and runtime folder together.
 
 Your local database is stored under %LOCALAPPDATA%\SilentSignals.
-This package includes the application and its Maven runtime dependencies.
-It does not bundle a Java runtime or install anything system-wide.
+Monitoring is opt-in and activity data stays on this computer.
 '@
-Set-Content -Path (Join-Path $stagingDir "README-WINDOWS.txt") -Value $readme -Encoding UTF8
+Set-Content -Path (Join-Path $appImageDir "README-WINDOWS.txt") -Value $readme -Encoding UTF8
 
-$zipPath = Join-Path $stagingRoot "$packageName.zip"
-if (Test-Path $zipPath) {
-    Remove-Item $zipPath -Force
-}
-Compress-Archive -Path (Join-Path $stagingDir "*") -DestinationPath $zipPath -CompressionLevel Optimal
+$zipPath = Join-Path $stagingRoot "SilentSignals-Windows.zip"
+if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+Compress-Archive -Path (Join-Path $appImageDir "*") -DestinationPath $zipPath -CompressionLevel Optimal
 
 Write-Host ""
-Write-Host "Windows package created:" -ForegroundColor Green
+Write-Host "Self-contained Windows EXE package created:" -ForegroundColor Green
 Write-Host $zipPath
-Write-Host "This package requires Java 21 or later on the target computer."
+Write-Host "Launcher: $exePath"
+Write-Host "The package includes a bundled Java runtime and does not require a separate Java installation."

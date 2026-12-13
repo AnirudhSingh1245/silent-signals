@@ -5,10 +5,12 @@ on:
     branches:
       - main
       - feature/complete-workflow-system
+      - feature/windows-exe-package
   pull_request:
     branches:
       - main
       - feature/complete-workflow-system
+      - feature/windows-exe-package
   workflow_dispatch:
 
 jobs:
@@ -28,14 +30,25 @@ jobs:
       - name: Run tests and package
         run: mvn --batch-mode --no-transfer-progress clean verify
 
-      - name: Create Windows ZIP
+      - name: Create self-contained Windows EXE package
         shell: pwsh
-        run: .\build-release.ps1
+        run: .\\build-release.ps1
+
+      - name: Verify Windows EXE package
+        shell: pwsh
+        run: |
+          $zip = "dist/SilentSignals-Windows.zip"
+          if (-not (Test-Path $zip)) { throw "Windows package ZIP was not created." }
+          $verifyDir = "dist/verify"
+          Expand-Archive -Path $zip -DestinationPath $verifyDir -Force
+          if (-not (Test-Path "$verifyDir/SilentSignals.exe")) { throw "SilentSignals.exe is missing from the ZIP." }
+          if (-not (Test-Path "$verifyDir/runtime")) { throw "Bundled runtime is missing from the ZIP." }
+          if (-not (Test-Path "$verifyDir/app")) { throw "Application runtime files are missing from the ZIP." }
 
       - name: Upload Windows package
         uses: actions/upload-artifact@v4
         with:
-          name: SilentSignals-windows
-          path: dist/SilentSignals-v1.0.0-windows.zip
+          name: SilentSignals-Windows-EXE
+          path: dist/SilentSignals-Windows.zip
           if-no-files-found: error
           retention-days: 14

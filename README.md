@@ -1,8 +1,8 @@
 # Silent Signals
 
-[![Download for Windows](https://img.shields.io/badge/Download-Windows%20ZIP-1457ff?style=for-the-badge&logo=windows)](https://github.com/AnirudhSingh1245/silent-signals/releases/latest/download/SilentSignals-Windows.zip)
+[![Download for Windows](https://img.shields.io/badge/Download-Windows%20EXE-1457ff?style=for-the-badge&logo=windows)](https://github.com/AnirudhSingh1245/silent-signals/releases/latest/download/SilentSignals-Windows.zip)
 
-Download the latest Windows package from the [GitHub Releases page](https://github.com/AnirudhSingh1245/silent-signals/releases/latest). Extract the ZIP and run `Run-SilentSignals.bat`. Java 21 or later must be installed.
+Download the latest Windows package from the [GitHub Releases page](https://github.com/AnirudhSingh1245/silent-signals/releases/latest). Extract the ZIP and double-click **SilentSignals.exe**. The package includes a bundled Java runtime; a separate Java installation is not required.
 
 **Silent Signals** is a local-first Java desktop application that helps you understand repeated activity on your computer and turn useful patterns into safe, user-approved workflows.
 
@@ -31,9 +31,8 @@ It is designed around privacy: monitoring is opt-in, activity stays in a local S
 ## Requirements
 
 - Windows 11 is the primary target.
-- JDK 21.
-- Maven 3.9 or later.
-- Internet access is needed the first time Maven downloads dependencies.
+- The published Windows package includes its own Java runtime; Java does not need to be installed separately.
+- JDK 21 and Maven 3.9 or later are required only to build from source.
 
 Other operating systems may work, but are not currently verified.
 
@@ -50,23 +49,15 @@ mvn javafx:run
 
 The JavaFX Maven plugin starts the application using `com.silentsignals.App`.
 
-## Build the application
+## Build the Windows EXE package
 
-Create the Maven application JAR and copy runtime dependencies:
-
-```powershell
-mvn clean package
-```
-
-The application JAR is created in `target/`, and runtime dependency JARs are copied to `target/libs/`.
-
-For a Windows folder/ZIP distribution, run the packaging script from the repository root:
+On a Windows machine with a 64-bit JDK 21 and Maven installed, run:
 
 ```powershell
-.\build-release.ps1
+.\\build-release.ps1
 ```
 
-The script creates a Windows ZIP under `dist/` containing the application JAR, required runtime libraries, a launch script, and setup instructions. Java 21 or later must be installed on the target computer. The ZIP does not bundle a Java runtime or create a standalone `.exe` installer. Extract the ZIP and run `Run-SilentSignals.bat`.
+The script creates `dist/SilentSignals-Windows.zip`. Extract the complete ZIP folder and double-click `SilentSignals.exe`. The package includes a bundled Java runtime and the required JavaFX and SQLite libraries. Keep the executable, `app`, and `runtime` folders together.
 
 ## Automated tests
 
@@ -76,17 +67,17 @@ Run all unit and integration tests with:
 mvn clean test
 ```
 
-The project includes tests for database access, activity services, monitoring configuration, pattern detection, and workflow behavior. GitHub Actions runs the Maven test/build on Windows for pushes and pull requests.
+GitHub Actions runs Maven verification on Windows and creates and checks the self-contained EXE ZIP package for pushes and pull requests.
 
 ## Data location
 
 On Windows, the SQLite database is stored at:
 
 ```text
-%LOCALAPPDATA%\SilentSignals\silentsignals.db
+%LOCALAPPDATA%\\SilentSignals\\silentsignals.db
 ```
 
-The database is created automatically. It is not stored inside the project folder.
+The database is created automatically. It is not stored inside the application folder.
 
 ## Technology
 
@@ -95,6 +86,7 @@ The database is created automatically. It is not stored inside the project folde
 - SQLite and Xerial JDBC
 - Maven
 - JUnit 5
+- jpackage (bundled Windows runtime)
 
 ## Project structure
 
@@ -117,7 +109,6 @@ src/
 
 - Windows 11 is the primary platform; other operating systems are not verified.
 - Monitoring behavior can vary with Windows permissions, process visibility, and file-system watcher limits.
-- The Windows ZIP requires Java 21 or later; a bundled-runtime installer is not currently provided.
 
 ## Contributing
 
