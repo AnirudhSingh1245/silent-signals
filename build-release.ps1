@@ -39,6 +39,7 @@ foreach ($name in $javafxJarNames) {
 if (Test-Path $inputDir) { Remove-Item $inputDir -Recurse -Force }
 if (Test-Path $javafxModulesDir) { Remove-Item $javafxModulesDir -Recurse -Force }
 if (Test-Path $appImageDir) { Remove-Item $appImageDir -Recurse -Force }
+New-Item -ItemType Directory -Path $inputDir -Force | Out-Null
 New-Item -ItemType Directory -Path $javafxModulesDir -Force | Out-Null
 
 Copy-Item $jarPath (Join-Path $inputDir "SilentSignals.jar")
