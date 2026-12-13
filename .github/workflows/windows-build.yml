@@ -13,6 +13,9 @@ on:
       - feature/windows-exe-package
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -45,10 +48,29 @@ jobs:
           if (-not (Test-Path "$verifyDir/runtime")) { throw "Bundled runtime is missing from the ZIP." }
           if (-not (Test-Path "$verifyDir/app")) { throw "Application runtime files are missing from the ZIP." }
 
-      - name: Upload Windows package
+      - name: Upload Windows package artifact
         uses: actions/upload-artifact@v4
         with:
           name: SilentSignals-Windows-EXE
           path: dist/SilentSignals-Windows.zip
           if-no-files-found: error
           retention-days: 14
+
+  publish-release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Windows package
+        uses: actions/download-artifact@v4
+        with:
+          name: SilentSignals-Windows-EXE
+          path: release-assets
+
+      - name: Publish Windows EXE ZIP to v1.1.0 release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.1.0
+          files: release-assets/SilentSignals-Windows.zip
+          overwrite_files: true
+          fail_on_unmatched_files: true
