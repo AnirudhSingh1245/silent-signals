@@ -4,7 +4,7 @@
 
 It is designed around privacy: monitoring is opt-in, activity stays in a local SQLite database, and workflows are limited to opening applications and files.
 
-> **Project status:** Active development. Core features are implemented and automated tests are passing. Windows packaging and clean-machine installation are still being verified.
+> **Project status:** Core features are implemented and manually tested. The project includes application and folder monitoring, activity timelines, rule-based pattern detection, and user-approved workflows. Automated tests are included in the repository.
 
 ## Features
 
@@ -62,7 +62,7 @@ For a Windows folder/ZIP distribution, run the packaging script from the reposit
 .\build-release.ps1
 ```
 
-The script creates a ZIP under `dist/`. This distribution requires Java 21 to be installed on the target computer; it is not yet a self-contained installer with a bundled Java runtime. Test the ZIP on a clean Windows account before sharing it as a release.
+The script creates a Windows ZIP under `dist/` containing the application JAR, required runtime libraries, a launch script, and setup instructions. Java 21 or later must be installed on the target computer. The ZIP does not bundle a Java runtime or create a standalone `.exe` installer. Extract the ZIP and run `Run-SilentSignals.bat`.
 
 ## Automated tests
 
@@ -114,7 +114,7 @@ src/
 - Windows 11 is the primary platform; other operating systems are not verified.
 - The ZIP distribution requires Java 21. A bundled-runtime installer is not yet provided.
 - Monitoring behavior can vary with Windows permissions, process visibility, and file-system watcher limits.
-- A clean-machine installation and broader real-world reliability testing are still part of release validation.
+- The Windows ZIP requires Java 21 or later; a bundled-runtime installer is not currently provided.
 
 ## Contributing
 
