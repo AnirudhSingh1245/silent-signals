@@ -184,8 +184,9 @@ public class DashboardPage extends BasePage {
 
         if (activePatterns.isEmpty()) {
             WorkflowSummary selectedWorkflow = workflowPicker.getValue();
+            long selectedWorkflowId = selectedWorkflow == null ? -1 : selectedWorkflow.id();
             if (selectedWorkflow == null || savedWorkflows.stream()
-                    .noneMatch(workflow -> workflow.id() == selectedWorkflow.id())) {
+                    .noneMatch(workflow -> workflow.id() == selectedWorkflowId)) {
                 selectedWorkflow = savedWorkflows.isEmpty() ? null : savedWorkflows.get(0);
                 workflowPicker.setValue(selectedWorkflow);
             }
