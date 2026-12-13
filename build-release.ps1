@@ -41,7 +41,7 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-java -cp "SilentSignals.jar;libs/*" com.silentsignals.App
+java --module-path "libs/javafx-base-21.0.5-win.jar;libs/javafx-graphics-21.0.5-win.jar;libs/javafx-controls-21.0.5-win.jar;libs/javafx-fxml-21.0.5-win.jar" --add-modules javafx.controls,javafx.fxml -cp "SilentSignals.jar;libs/sqlite-jdbc-3.46.1.3.jar" com.silentsignals.App
 if errorlevel 1 (
     echo Silent Signals closed with an error.
     pause
