@@ -16,7 +16,6 @@ if (-not (Test-Path $jmods)) { throw "JDK jmods directory was not found: $jmods"
 $targetDir = Join-Path $projectRoot "target"
 $stagingRoot = Join-Path $projectRoot "dist"
 $inputDir = Join-Path $stagingRoot "jpackage-input"
-$libsDir = Join-Path $inputDir "libs"
 $javafxModulesDir = Join-Path $targetDir "javafx-modules"
 $appImageDir = Join-Path $stagingRoot "SilentSignals"
 $jarPath = Join-Path $targetDir "silent-signals-1.0-SNAPSHOT.jar"
@@ -40,11 +39,10 @@ foreach ($name in $javafxJarNames) {
 if (Test-Path $inputDir) { Remove-Item $inputDir -Recurse -Force }
 if (Test-Path $javafxModulesDir) { Remove-Item $javafxModulesDir -Recurse -Force }
 if (Test-Path $appImageDir) { Remove-Item $appImageDir -Recurse -Force }
-New-Item -ItemType Directory -Path $libsDir -Force | Out-Null
 New-Item -ItemType Directory -Path $javafxModulesDir -Force | Out-Null
 
 Copy-Item $jarPath (Join-Path $inputDir "SilentSignals.jar")
-Copy-Item $sqliteJar $libsDir
+Copy-Item $sqliteJar $inputDir
 foreach ($name in $javafxJarNames) {
     Copy-Item (Join-Path $targetDir "libs\$name") $javafxModulesDir
 }
@@ -59,7 +57,6 @@ $jpackageArgs = @(
     "--dest", $stagingRoot,
     "--main-jar", "SilentSignals.jar",
     "--main-class", "com.silentsignals.App",
-    "--class-path", "libs/sqlite-jdbc-3.46.1.3.jar",
     "--module-path", "$jmods;$javafxModulesDir",
     "--add-modules", "javafx.controls,javafx.fxml,java.sql,java.logging"
 )
