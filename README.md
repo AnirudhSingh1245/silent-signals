@@ -1,5 +1,9 @@
 # Silent Signals
 
+[![Download for Windows](https://img.shields.io/badge/Download-Windows%20ZIP-1457ff?style=for-the-badge&logo=windows)](https://github.com/AnirudhSingh1245/silent-signals/releases/latest/download/SilentSignals-Windows.zip)
+
+Download the latest Windows package from the [GitHub Releases page](https://github.com/AnirudhSingh1245/silent-signals/releases/latest). Extract the ZIP and run `Run-SilentSignals.bat`. Java 21 or later must be installed.
+
 **Silent Signals** is a local-first Java desktop application that helps you understand repeated activity on your computer and turn useful patterns into safe, user-approved workflows.
 
 It is designed around privacy: monitoring is opt-in, activity stays in a local SQLite database, and workflows are limited to opening applications and files.
@@ -112,7 +116,6 @@ src/
 ## Current limitations
 
 - Windows 11 is the primary platform; other operating systems are not verified.
-- The ZIP distribution requires Java 21. A bundled-runtime installer is not yet provided.
 - Monitoring behavior can vary with Windows permissions, process visibility, and file-system watcher limits.
 - The Windows ZIP requires Java 21 or later; a bundled-runtime installer is not currently provided.
 
