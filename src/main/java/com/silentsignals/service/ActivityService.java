@@ -1,6 +1,7 @@
 package com.silentsignals.service;
 
 import com.silentsignals.dao.ActivityLogDao;
+import com.silentsignals.model.ActivityFilter;
 import com.silentsignals.model.ActivityRecord;
 
 import java.time.LocalDate;
@@ -33,6 +34,18 @@ public class ActivityService {
         return activityLogDao.findRecent(limit);
     }
 
+    public List<ActivityRecord> search(ActivityFilter filter, int limit) {
+        return activityLogDao.findFiltered(filter, limit);
+    }
+
+    public int countMatching(ActivityFilter filter) {
+        return activityLogDao.countFiltered(filter);
+    }
+
+    public void deleteById(long id) {
+        activityLogDao.deleteById(id);
+    }
+
     /** One number per day for the last 'days' days, oldest first, zeros for quiet days. */
     public List<Integer> getDailyCounts(int days) {
         Map<LocalDate, Integer> byDay = activityLogDao.countPerDay(days);
@@ -42,5 +55,9 @@ public class ActivityService {
             counts.add(byDay.getOrDefault(today.minusDays(offset), 0));
         }
         return counts;
+    }
+
+    public int clearAll() {
+        return activityLogDao.deleteAll();
     }
 }

@@ -1,220 +1,128 @@
-# 📡 Silent Signals
+# Silent Signals
 
-### Discover the routines hidden in your daily computer use.
+[![Download for Windows](https://img.shields.io/badge/Download-Windows%20ZIP-1457ff?style=for-the-badge&logo=windows)](https://github.com/AnirudhSingh1245/silent-signals/releases/latest/download/SilentSignals-Windows.zip)
 
-Just download, extract and double-click.
+Download the latest Windows package from the [GitHub Releases page](https://github.com/AnirudhSingh1245/silent-signals/releases/latest). Extract the ZIP and run `Run-SilentSignals.bat`. Java 21 or later must be installed.
 
-[![Download for Windows](https://img.shields.io/badge/%E2%AC%87%20Download%20for%20Windows-1457ff?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/AnirudhSingh1245/silent-signals/releases/latest/download/SilentSignals-Windows.zip)
+**Silent Signals** is a local-first Java desktop application that helps you understand repeated activity on your computer and turn useful patterns into safe, user-approved workflows.
 
-![Platform](https://img.shields.io/badge/platform-Windows-0078D6?style=flat-square&logo=windows&logoColor=white)
-![Java](https://img.shields.io/badge/built%20with-Java%2021-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
-![JavaFX](https://img.shields.io/badge/UI-JavaFX-1457ff?style=flat-square)
-![Database](https://img.shields.io/badge/storage-SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
-![Latest release](https://img.shields.io/github/v/release/AnirudhSingh1245/silent-signals?style=flat-square&color=blue)
-![Downloads](https://img.shields.io/github/downloads/AnirudhSingh1245/silent-signals/total?style=flat-square&color=brightgreen)
+It is designed around privacy: monitoring is opt-in, activity stays in a local SQLite database, and workflows are limited to opening applications and files.
 
----
+> **Project status:** Core features are implemented and manually tested. The project includes application and folder monitoring, activity timelines, rule-based pattern detection, and user-approved workflows. Automated tests are included in the repository.
 
-## 🚀 Get started in 30 seconds
+## Features
 
-| Step | What to do |
-| ---- | ---------- |
-| **1** | Click the blue **Download for Windows** button above. |
-| **2** | Right-click the downloaded zip and choose **Extract All**. |
-| **3** | Open the `SilentSignals` folder and double-click **`SilentSignals.exe`**. |
+- **Consent-based monitoring:** choose which applications and folders Silent Signals may monitor; pause or resume monitoring at any time.
+- **Activity timeline:** review recorded application launches and file-system events, with filtering and search.
+- **Pattern detection:** find recurring activity sequences using explainable, rule-based detection.
+- **Workflow builder:** create, edit, reorder, save, and delete workflows.
+- **Safe workflow execution:** preview actions and confirm before running. Workflows can open applications and files; they do not run shell commands.
+- **Dashboard:** view activity statistics, recent events, detected patterns, suggestions, and a visual workflow map.
+- **Local storage:** data is stored in SQLite on your computer.
 
-That's it. You don't need to install Java or anything else.
+## Privacy and safety
 
-> [!TIP]
-> Always **extract the zip first**. The app won't run correctly from inside the zip.
+- Monitoring stays disabled until you explicitly grant consent.
+- You can configure monitored and excluded applications and folders.
+- The app records activity metadata such as application names, file names, event types, and timestamps. It does not record keystrokes, screenshots, clipboard contents, or file contents.
+- Activity data is stored locally. The application is designed to work offline and does not upload or synchronize your activity.
+- Workflow actions are restricted to opening applications and files, with a confirmation step before execution. No shell-command execution is provided.
 
-> [!NOTE]
-> **Windows says "protected your PC"?** The app isn't code-signed yet, so Windows shows this for new apps. Click **More info**, then **Run anyway**. It only appears the first time.
+## Requirements
 
----
+- Windows 11 is the primary target.
+- JDK 21.
+- Maven 3.9 or later.
+- Internet access is needed the first time Maven downloads dependencies.
 
-## 💡 About Silent Signals
+Other operating systems may work, but are not currently verified.
 
-Most of us repeat the same routine every day: open the code editor, then the database tool, then the project notes. Silent Signals is a desktop app built to notice routines like that and turn them into one-click workflows.
+## Run from source
 
-It is designed around three ideas:
+Clone the repository and open a terminal in the project folder:
 
-- 👀 **Observe, only what you choose.** You pick the applications and folders to watch. Silent Signals records only the application name, the file name, the event type and the time. Never keystrokes, screenshots, clipboard contents or file contents.
-- 🧠 **Discover with plain, explainable rules.** It looks for sequences you repeat across work sessions and tells you *why* it suggested each one. No AI services and no black box.
-- ⚡ **Automate safely.** A workflow can only open applications and files. You see every step before it runs, you can cancel, and nothing ever runs without your approval. No shell commands.
-
-Everything runs offline. Your data never leaves your computer.
-
-> [!IMPORTANT]
-> **Project status: work in progress.** The database and the dashboard are ready. Monitoring, pattern detection and workflow execution are **not implemented yet**. See the [roadmap](#-roadmap). A fresh install shows empty screens, because the app never creates fake data.
-
----
-
-## ✨ What it can do
-
-| | Feature | Status |
-| --- | ------- | ------ |
-| 📊 | **Dashboard** with counts, charts, patterns and recent activity | ✅ Ready |
-| 🗄️ | **Local SQLite database** created automatically | ✅ Ready |
-| 🧭 | **Six pages**: Dashboard, Activity Timeline, Detected Patterns, Workflow Builder, Saved Workflows, Settings and Privacy | ✅ Ready (read-only) |
-| 🔐 | **Consent and pause or resume controls** | 🔜 Planned |
-| 👀 | **Application and file monitoring** | 🔜 Planned |
-| 🔍 | **Timeline search, filters and delete** | 🔜 Planned |
-| 🧩 | **Pattern detection and workflow fingerprinting** | 🔜 Planned |
-| 🛠️ | **Workflow Builder and one-click execution with confirmation** | 🔜 Planned |
-
----
-
-## 💾 Your data
-
-Everything is stored on **your own computer**. Nothing is uploaded anywhere.
-
-```
-C:\Users\<your name>\AppData\Local\SilentSignals\silentsignals.db
-```
-
-- ✅ Kept when you close the app or update to a newer version
-- 💼 **Backup:** copy `silentsignals.db` somewhere safe
-- 🔄 **Start fresh:** close the app and delete `silentsignals.db`
-
----
-
-## 📥 Other ways to get it
-
-Prefer to work from the source code? Pick any of these.
-
-### Option A: Clone with Git
-
-```
+```powershell
 git clone https://github.com/AnirudhSingh1245/silent-signals.git
 cd silent-signals
-```
-
-### Option B: Download the source as a zip
-
-Click the green **Code** button on this page, then **Download ZIP**, and extract it.
-
-> [!WARNING]
-> That button gives you the **source code**, not the app. There is no `.exe` in it. To just use the app, use the **Download for Windows** button at the top.
-
-### Option C: Open in IntelliJ IDEA
-
-1. Install [JDK 21](https://adoptium.net) (choose version 21, Windows x64 installer) and [IntelliJ IDEA Community Edition](https://www.jetbrains.com/idea/download).
-2. In IntelliJ choose **File > Open** and select the folder that contains `pom.xml`.
-3. Wait until Maven finishes loading. If asked, set the project SDK to JDK 21 under **File > Project Structure**.
-4. Open `src/main/java/com/silentsignals/Launcher.java` and click the green run button next to `main`.
-   Run `Launcher`, not `App`.
-
-### Option D: Run from the command line
-
-You need JDK 21 and [Maven](https://maven.apache.org/download.cgi) on your PATH.
-
-```
-mvn test
+mvn clean test
 mvn javafx:run
 ```
 
----
+The JavaFX Maven plugin starts the application using `com.silentsignals.App`.
 
-## ❓ FAQ
+## Build the application
 
-**Do I need to install Java?**
+Create the Maven application JAR and copy runtime dependencies:
 
-Not for the Windows download. It already includes everything the app needs. You only need JDK 21 if you build from source.
-
-**Does it work on Mac or Linux?**
-
-The ready-made download is for Windows only. Developers can build from source with Options C or D, but other systems are untested.
-
-**The app doesn't open**
-
-Make sure you extracted the **whole zip** and that you are running `SilentSignals.exe` from the extracted folder, not from inside the zip. If Windows shows a blue warning, click **More info > Run anyway**. If it still doesn't open, please [open an issue](https://github.com/AnirudhSingh1245/silent-signals/issues) and describe what you see.
-
-**I clicked "Download ZIP" on the green Code button and there's no .exe**
-
-That button gives you the **source code**, not the app. Use the **Download for Windows** button at the top of this page, or the [Releases page](https://github.com/AnirudhSingh1245/silent-signals/releases).
-
-**Is it safe to run?**
-
-The full source code is in this repo. Windows warns about it only because the app isn't signed with a paid code-signing certificate. The app has no network code at all.
-
----
-
-## 🗺️ Roadmap
-
-| Phase | Feature | Status |
-| ----- | ------- | ------ |
-| 1 | Maven project, SQLite, schema | ✅ Done |
-| 2 | Six read-only pages | ✅ Done |
-| 3 | Navy theme, icon sidebar, charts, workflow map | ✅ Done |
-| 4 | Consent dialog, monitored applications and folders, pause and resume | 🔜 Planned |
-| 5 | Application launch monitoring | 🔜 Planned |
-| 6 | File monitoring with WatchService | 🔜 Planned |
-| 7 | Timeline filters, search and delete | 🔜 Planned |
-| 8 | Pattern detection and workflow fingerprinting | 🔜 Planned |
-| 9 | Patterns page with accept and dismiss | 🔜 Planned |
-| 10 | Workflow Builder and Saved Workflows | 🔜 Planned |
-| 11 | Workflow execution with confirmation | 🔜 Planned |
-| 12 | Installer and polish | 🔜 Planned |
-
----
-
-## 🧑‍💻 For developers
-
-<details>
-<summary><b>Click to open build instructions</b></summary>
-
-You only need this if you want to change the code. Regular users can skip it.
-
-**Requirements:** JDK 21 and Maven (IntelliJ IDEA bundles Maven).
-
-### Tech stack
-
-Java 21, JavaFX 21 (UI built in Java code, styled with `dark-theme.css`), SQLite through JDBC (`org.xerial:sqlite-jdbc`), Maven, JUnit 5 (tests only).
-
-### Project layout
-
-```
-silent-signals/
-├── pom.xml
-├── build-release.ps1          # builds the Windows app
-└── src/
-    ├── main/java/com/silentsignals/
-    │   ├── App, Launcher      # entry points
-    │   ├── db/                # connections and schema creation
-    │   ├── model/             # plain data records
-    │   ├── dao/               # the only code that contains SQL
-    │   ├── service/           # business logic
-    │   ├── view/              # JavaFX pages and components
-    │   └── util/              # paths and date formatting
-    ├── main/resources/        # css/dark-theme.css and db/schema.sql
-    └── test/java/             # JUnit tests
+```powershell
+mvn clean package
 ```
 
-### Build the Windows app
+The application JAR is created in `target/`, and runtime dependency JARs are copied to `target/libs/`.
 
-1. In IntelliJ open the **Maven** panel. Under **Lifecycle** run **clean**, then **package**.
-2. Open PowerShell inside the project folder and run:
+For a Windows folder/ZIP distribution, run the packaging script from the repository root:
 
-   ```
-   powershell -ExecutionPolicy Bypass -File .\build-release.ps1
-   ```
+```powershell
+.\build-release.ps1
+```
 
-3. The app is created in `dist\SilentSignals\SilentSignals.exe`. Zip the whole `SilentSignals` folder to share it.
+The script creates a Windows ZIP under `dist/` containing the application JAR, required runtime libraries, a launch script, and setup instructions. Java 21 or later must be installed on the target computer. The ZIP does not bundle a Java runtime or create a standalone `.exe` installer. Extract the ZIP and run `Run-SilentSignals.bat`.
 
-### Troubleshooting
+## Automated tests
 
-| Problem | Fix |
-| ------- | --- |
-| "JavaFX runtime components are missing" | You ran `App`. Run `Launcher` instead. |
-| "release version 21 not supported" or red errors | Set the project SDK to JDK 21 in **File > Project Structure**, and the Maven importer JDK to 21 in **Settings > Build Tools > Maven > Importing**. |
-| Window is plain or light colored | Run **Build > Rebuild Project** so the stylesheet is picked up. |
-| `jpackage` not found | Install JDK 21 and make sure `JAVA_HOME` points to it. |
+Run all unit and integration tests with:
 
-</details>
+```powershell
+mvn clean test
+```
 
----
+The project includes tests for database access, activity services, monitoring configuration, pattern detection, and workflow behavior. GitHub Actions runs the Maven test/build on Windows for pushes and pull requests.
 
-Made with ☕ by [Anirudh Singh](https://github.com/AnirudhSingh1245)
+## Data location
 
-If this helped you, consider giving the repo a ⭐
+On Windows, the SQLite database is stored at:
+
+```text
+%LOCALAPPDATA%\SilentSignals\silentsignals.db
+```
+
+The database is created automatically. It is not stored inside the project folder.
+
+## Technology
+
+- Java 21
+- JavaFX 21
+- SQLite and Xerial JDBC
+- Maven
+- JUnit 5
+
+## Project structure
+
+```text
+src/
+  main/java/com/silentsignals/
+    dao/       Database queries
+    db/        Database connection and schema
+    model/     Application data models
+    service/   Monitoring, detection, and workflow logic
+    util/      Shared utilities
+    view/      JavaFX pages and components
+  main/resources/
+    css/       Application theme
+    db/        SQLite schema
+  test/java/   Automated tests
+```
+
+## Current limitations
+
+- Windows 11 is the primary platform; other operating systems are not verified.
+- Monitoring behavior can vary with Windows permissions, process visibility, and file-system watcher limits.
+- The Windows ZIP requires Java 21 or later; a bundled-runtime installer is not currently provided.
+
+## Contributing
+
+Issues and suggestions are welcome. Please include your Windows version, Java version, and relevant application logs when reporting a problem.
+
+## License
+
+No license has been added yet. Until a license is added, the repository should not be treated as granting permission to redistribute or modify the project.

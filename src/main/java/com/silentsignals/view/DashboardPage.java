@@ -3,6 +3,8 @@ package com.silentsignals.view;
 import com.silentsignals.model.ActivityRecord;
 import com.silentsignals.model.MonitoringStatus;
 import com.silentsignals.model.PatternSummary;
+import com.silentsignals.model.WorkflowDetail;
+import com.silentsignals.model.WorkflowSummary;
 import com.silentsignals.service.ActivityService;
 import com.silentsignals.service.PatternService;
 import com.silentsignals.service.SettingsService;
@@ -12,6 +14,8 @@ import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TableView;
@@ -25,6 +29,7 @@ import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 /** The dashboard: stat tiles, workflow map, charts, suggestions and recent activity. */
 public class DashboardPage extends BasePage {
@@ -35,14 +40,17 @@ public class DashboardPage extends BasePage {
     private final ActivityService activityService;
     private final PatternService patternService;
     private final WorkflowService workflowService;
+    private final Runnable onConfigChanged;
 
     private final StatusIndicator statusPill = new StatusIndicator();
+    private final Button monitorActionButton = new Button();
     private final StatCard activityCard = new StatCard("Activities", "pulse", "#a78bfa");
     private final StatCard patternCard = new StatCard("Patterns", "flow", "#4b8bff");
     private final StatCard workflowCard = new StatCard("Workflows", "book", "#2dd4a0");
     private final StatCard statusCard = new StatCard("Monitoring", "shield", "#8b6cff");
 
     private final WorkflowMapPane mapPane = new WorkflowMapPane();
+    private final ComboBox<WorkflowSummary> workflowPicker = new ComboBox<>();
     private final TableView<PatternSummary> patternTable = new TableView<>();
     private final ActivityMixChart mixChart = new ActivityMixChart();
     private final DayBars dayBars = new DayBars();
@@ -50,18 +58,29 @@ public class DashboardPage extends BasePage {
     private final ListView<String> recentList = new ListView<>();
 
     public DashboardPage(SettingsService settingsService, ActivityService activityService,
-                         PatternService patternService, WorkflowService workflowService) {
+                         PatternService patternService, WorkflowService workflowService,
+                         Runnable onConfigChanged) {
         super("Dashboard", "What Silent Signals has recorded and discovered on this computer.");
         this.settingsService = settingsService;
         this.activityService = activityService;
         this.patternService = patternService;
         this.workflowService = workflowService;
+        this.onConfigChanged = onConfigChanged != null ? onConfigChanged : () -> {};
 
-        // Put the status pill on the same row as the title (replace the plain title label).
+        monitorActionButton.getStyleClass().add("primary-button");
+        monitorActionButton.setOnAction(e -> handleMonitorAction());
+
+        Button scanPatternsButton = new Button("Scan Patterns");
+        scanPatternsButton.setOnAction(e -> {
+            patternService.runDetection();
+            refresh();
+        });
+
+        // Put the status pill and action buttons on the same row as the title.
         Node titleLabel = getChildren().remove(0);
         Region headerSpacer = new Region();
         HBox.setHgrow(headerSpacer, Priority.ALWAYS);
-        HBox header = new HBox(12, titleLabel, headerSpacer, statusPill);
+        HBox header = new HBox(10, titleLabel, headerSpacer, statusPill, scanPatternsButton, monitorActionButton);
         header.setAlignment(Pos.CENTER_LEFT);
         getChildren().add(0, header);
 
@@ -71,9 +90,38 @@ public class DashboardPage extends BasePage {
         TableSupport.addColumn(patternTable, "Score", 60, p -> String.valueOf(p.recurrenceScore()));
         TableSupport.configure(patternTable, "No patterns yet.");
         patternTable.setPlaceholder(mutedLabel("No patterns yet."));
+        patternTable.getSelectionModel().selectedItemProperty().addListener((obs, oldV, selected) -> {
+            if (selected != null) {
+                mapPane.setFlow(selected, patternService.getSteps(selected.id()));
+            }
+        });
         suggestionList.setPlaceholder(
                 mutedLabel("No suggestions yet. They appear after enough activity is recorded."));
         recentList.setPlaceholder(mutedLabel("No activity recorded yet."));
+
+        workflowPicker.setPromptText("Choose a saved workflow");
+        workflowPicker.setMaxWidth(280);
+        workflowPicker.setConverter(new javafx.util.StringConverter<>() {
+            @Override
+            public String toString(WorkflowSummary workflow) {
+                return workflow == null ? "" : workflow.name();
+            }
+
+            @Override
+            public WorkflowSummary fromString(String value) {
+                return null;
+            }
+        });
+        workflowPicker.setOnAction(e -> {
+            WorkflowSummary selected = workflowPicker.getValue();
+            if (selected != null) {
+                workflowService.getDetail(selected.id()).ifPresent(mapPane::setWorkflow);
+            }
+        });
+        Label mapPickerLabel = new Label("Saved workflow");
+        mapPickerLabel.getStyleClass().add("muted");
+        HBox mapToolbar = new HBox(10, mapPickerLabel, workflowPicker);
+        mapToolbar.setAlignment(Pos.CENTER_LEFT);
 
         // Main column: stat tiles, map, bottom row
         HBox statsRow = new HBox(14, activityCard, patternCard, workflowCard, statusCard);
@@ -92,7 +140,7 @@ public class DashboardPage extends BasePage {
         bottomRow.setPrefHeight(190);
         bottomRow.setMaxHeight(190);
 
-        VBox mainColumn = new VBox(16, statsRow, mapPane, bottomRow);
+        VBox mainColumn = new VBox(10, statsRow, mapToolbar, mapPane, bottomRow);
         VBox.setVgrow(mapPane, Priority.ALWAYS);
         HBox.setHgrow(mainColumn, Priority.ALWAYS);
 
@@ -117,11 +165,48 @@ public class DashboardPage extends BasePage {
         MonitoringStatus status = settingsService.getMonitoringStatus();
         statusPill.update(status);
         statusCard.setValue(status.getShortLabel());
+        monitorActionButton.setText(switch (status) {
+            case NO_CONSENT -> "Set up monitoring";
+            case ACTIVE -> "Pause";
+            case PAUSED -> "Resume";
+        });
         activityCard.setValue(String.valueOf(activityService.countAll()));
         patternCard.setValue(String.valueOf(patternService.countActive()));
         workflowCard.setValue(String.valueOf(workflowService.countAll()));
 
-        patternTable.setItems(FXCollections.observableArrayList(patternService.getActive(5)));
+        List<PatternSummary> activePatterns = patternService.getActive(5);
+        patternTable.setItems(FXCollections.observableArrayList(activePatterns));
+        List<WorkflowSummary> savedWorkflows = workflowService.getAll();
+        workflowPicker.setItems(FXCollections.observableArrayList(savedWorkflows));
+        workflowPicker.setDisable(savedWorkflows.isEmpty());
+        workflowPicker.setVisible(activePatterns.isEmpty());
+        workflowPicker.setManaged(activePatterns.isEmpty());
+
+        if (activePatterns.isEmpty()) {
+            WorkflowSummary selectedWorkflow = workflowPicker.getValue();
+            long selectedWorkflowId = selectedWorkflow == null ? -1 : selectedWorkflow.id();
+            if (selectedWorkflow == null || savedWorkflows.stream()
+                    .noneMatch(workflow -> workflow.id() == selectedWorkflowId)) {
+                selectedWorkflow = savedWorkflows.isEmpty() ? null : savedWorkflows.get(0);
+                workflowPicker.setValue(selectedWorkflow);
+            }
+            if (selectedWorkflow == null) {
+                mapPane.clearFlow();
+            } else {
+                workflowService.getDetail(selectedWorkflow.id()).ifPresentOrElse(
+                        mapPane::setWorkflow, mapPane::clearFlow);
+            }
+        } else {
+            WorkflowSummary selectedWorkflow = workflowPicker.getValue();
+            if (selectedWorkflow != null) {
+                workflowPicker.setValue(null);
+            }
+            PatternSummary selected = patternTable.getSelectionModel().getSelectedItem();
+            PatternSummary toShow = (selected != null && activePatterns.stream().anyMatch(p -> p.id() == selected.id()))
+                    ? selected
+                    : activePatterns.get(0);
+            mapPane.setFlow(toShow, patternService.getSteps(toShow.id()));
+        }
         mixChart.setValues(activityService.countAppLaunches(), activityService.countFileEvents());
         dayBars.setCounts(activityService.getDailyCounts(CHART_DAYS), lastDayNames(CHART_DAYS));
 
@@ -137,6 +222,22 @@ public class DashboardPage extends BasePage {
                     + " \u00B7 " + DateTimeUtil.formatDateTime(record.occurredAt()));
         }
         recentList.setItems(FXCollections.observableArrayList(recentLines));
+    }
+
+    private void handleMonitorAction() {
+        MonitoringStatus status = settingsService.getMonitoringStatus();
+        if (status == MonitoringStatus.NO_CONSENT) {
+            Optional<Boolean> consent = ConsentDialog.show(getScene() != null ? getScene().getWindow() : null);
+            if (consent.isPresent()) {
+                settingsService.grantConsent(consent.get());
+                refresh();
+                onConfigChanged.run();
+            }
+        } else {
+            settingsService.setMonitoringEnabled(status != MonitoringStatus.ACTIVE);
+            refresh();
+            onConfigChanged.run();
+        }
     }
 
     /** Short English day names for the last 'days' days, oldest first. */
