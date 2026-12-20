@@ -1,5 +1,10 @@
 # Silent Signals
 
+[![Website](https://img.shields.io/badge/Website-Visit%20Silent%20Signals-e8460f?style=for-the-badge)](https://silent-signals-docs.vercel.app/)
+[![Download](https://img.shields.io/badge/Download-Windows-1d1d22?style=for-the-badge)](https://github.com/AnirudhSingh1245/silent-signals/releases/latest)
+
+**Website and download page:** https://silent-signals-docs.vercel.app/
+
 [![Download for Windows](https://img.shields.io/badge/Download-Windows%20EXE-1457ff?style=for-the-badge&logo=windows)](https://github.com/AnirudhSingh1245/silent-signals/releases/latest/download/SilentSignals-Windows.zip)
 
 Download the latest Windows package from the [GitHub Releases page](https://github.com/AnirudhSingh1245/silent-signals/releases/latest). Extract the ZIP and double-click **SilentSignals.exe**. The package includes a bundled Java runtime; a separate Java installation is not required.
