@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Silent Signals – Automate the things you keep repeating</title>
+<meta name="claude:search" content="Product and download website for Silent Signals, a local-first Windows desktop app that notices repeated app and file activity and lets you turn it into approved one-click workflows. Light hero with an app window mockup, feature sections, privacy details, system requirements, FAQ and Windows download buttons. Looks like a typical desktop software homepage.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1c0b33;--navy2:#2a1250;--blue:#ff6a3d;--mint:#3ddc97;--amber:#ffb547;--bg:#faf6fc;--card:#fff;--ink:#22103a;--mut:#6a5a82;--line:#e8dff0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 Manrope,system-ui,sans-serif}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;letter-spacing:-.025em;line-height:1.1}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.w{max-width:1120px;margin:0 auto;padding:0 24px}
+/* nav */
+header.nav{position:sticky;top:0;z-index:20;background:rgba(28,11,51,.92);backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top,0px);color:#fff}
+.nav .w{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:800 19px Sora,sans-serif;text-decoration:none;color:#fff}
+.logo svg{width:28px;height:28px}
+.nav nav{display:flex;align-items:center;gap:28px;font-size:15px}
+.nav nav a{text-decoration:none;color:#d9c8f0}.nav nav a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--blue);color:#1c0b33!important;font-weight:700;padding:15px 28px;border-radius:10px;text-decoration:none;box-shadow:0 8px 24px -8px rgba(255,106,61,.65);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn svg{width:18px;height:18px;fill:#1c0b33}.btn.line{color:#fff!important}
+.btn.sm{padding:9px 18px;font-size:15px;box-shadow:none}
+.btn.line{background:transparent;border:1.5px solid #5d3a94;box-shadow:none}
+/* hero */
+.hero{background:var(--navy);color:#fff;text-align:center;padding:76px 0 0;position:relative;overflow:hidden;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px}
+.pill{display:inline-flex;gap:8px;align-items:center;border:1px solid #4a2a7a;background:#2a1250;border-radius:99px;padding:6px 16px;font-size:14px;color:#c9d5ff}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(61,220,151,.7);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+.hero h1{font-size:clamp(40px,7vw,76px);font-weight:800;margin:26px auto 0;max-width:12em}
+.hero h1 em{font-style:normal;color:var(--amber)}
+.hero p.lead{color:#d9c8f0;font-size:20px;max-width:34em;margin:22px auto 32px}
+.hero .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.hero .meta{margin:16px 0 56px;font-size:14px;color:#b09ccf}
+/* app window */
+.win{max-width:1000px;margin:0 auto;border-radius:14px 14px 0 0;background:#faf6fc;color:#22103a;text-align:left;box-shadow:0 -10px 80px rgba(255,106,61,.3),0 0 0 1px #4a2a7a;overflow:hidden;font-size:14px;line-height:1.45}
+.tb{display:flex;align-items:center;gap:7px;background:#efe6f6;padding:10px 14px;font-size:13px;color:#6a5a82}
+.tb i{width:11px;height:11px;border-radius:50%;background:#d4c6e0}.tb span{margin-left:10px}.tb b{margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:500}
+.app{display:grid;grid-template-columns:160px 1fr;min-height:360px}
+.side{background:#1c0b33;color:#bba8d9;padding:16px 10px}
+.side div{padding:8px 12px;border-radius:7px;margin-bottom:3px}.side .on{background:#3b1c6b;color:#fff}
+.main{padding:18px;display:grid;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:#fff;border:1px solid #e8dff0;border-radius:10px;padding:12px 14px}.stat b{display:block;font:800 24px Sora}.stat span{color:#6a5a82;font-size:12.5px}
+.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
+.pan{background:#fff;border:1px solid #e8dff0;border-radius:10px;padding:12px 14px}
+.pan h4{margin:0 0 8px;font:700 13px Sora}
+.ev{list-style:none;margin:0;padding:0;height:128px;overflow:hidden}
+.ev li{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid #f1eaf6;animation:in .35s}
+.ev time{color:#8f7fa8;width:42px;flex:none}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+.chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.chip{background:#ffe9e0;color:#b33a14;border-radius:6px;padding:3px 9px;font-weight:700;font-size:12.5px}
+.arr{color:#8f7fa8}
+.tag{display:inline-block;background:#fff3d6;color:#8a5a00;border-radius:5px;padding:2px 8px;font-size:12px;font-weight:700}
+.mini{background:var(--blue);color:#1c0b33;border-radius:7px;padding:6px 12px;font-weight:700;font-size:12.5px;display:inline-block}
+/* strip */
+.strip{background:var(--navy2);color:#fff}
+.strip .w{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding-top:30px;padding-bottom:30px}
+.strip b{display:block;font:700 18px Sora;color:var(--mint)}.strip span{font-size:14.5px;color:#d9c8f0}
+/* sections */
+section{padding:92px 0}
+.head{max-width:640px;margin-bottom:48px}
+.head h2{font-size:clamp(30px,4.4vw,46px);font-weight:800}
+.head p{color:var(--mut);margin:16px 0 0;font-size:18px}
+.row{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center;margin-bottom:84px}
+.row.rev .txt{order:2}
+.row h3{font-size:30px;margin-bottom:14px}.row p{color:var(--mut);margin:0 0 12px}
+.row ul{padding-left:20px;color:var(--mut);margin:0}
+.ui{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 20px 50px -25px rgba(34,16,58,.35);font-size:14.5px;line-height:1.5}
+.ui .r{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.ui .r:last-child{border:0}
+.ui .t{color:var(--mut);width:44px;flex:none}
+.ui .f{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.ui .f span{border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:13px;color:var(--mut)}.ui .f .a{background:var(--blue);color:#1c0b33;border-color:var(--blue)}
+.ui .step{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin-bottom:8px}
+.ui .step em{font-style:normal;color:var(--mut);margin-left:auto;font-size:13px}
+.dlg{margin-top:14px;border:1.5px solid var(--blue);border-radius:10px;padding:14px}
+.dlg .bt{display:flex;gap:8px;margin-top:10px}.dlg .bt span{padding:6px 14px;border-radius:7px;border:1px solid var(--line);font-weight:700;font-size:13px}.dlg .bt .p{background:var(--blue);color:#1c0b33;border-color:var(--blue)}
+.how{background:var(--navy);color:#fff}
+.how .head p{color:#d9c8f0}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+.flow>div{padding:0 22px 0 0;position:relative}
+.flow>div::before{content:"";position:absolute;top:21px;left:44px;right:0;height:2px;background:#4a2a7a}
+.flow>div:last-child::before{display:none}
+.flow .n{color:#1c0b33;position:relative;width:44px;height:44px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font:800 18px Sora;margin-bottom:20px}
+.flow h3{font-size:21px;margin-bottom:8px}.flow p{margin:0;color:#d9c8f0;font-size:15.5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px}
+.box h3{font-size:22px;margin-bottom:14px}.box ul{list-style:none;margin:0;padding:0}
+.box li{padding:7px 0 7px 30px;position:relative}.box li::before{position:absolute;left:0;font-weight:800}
+.y li::before{content:"✓";color:#18a56a}.n li::before{content:"✕";color:#d6455d}
+.note{margin-top:26px;color:var(--mut)}code{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 7px;font-size:.88em}
+/* download */
+.dl{background:var(--navy);color:#fff;border-radius:22px;padding:56px;display:grid;grid-template-columns:1.1fr 1fr;gap:44px;align-items:center;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px}
+.dl h2{font-size:clamp(30px,4vw,44px);font-weight:800}.dl p{color:#d9c8f0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:11px 0;border-bottom:1px solid #4a2a7a;vertical-align:top}td:first-child{color:#b09ccf;width:36%}
+.steps3{margin:18px 0 0;padding-left:20px;color:#d9c8f0;font-size:15.5px}
+pre{background:#1c0b33;color:#f1e6ff;padding:18px 20px;border-radius:12px;overflow-x:auto;font:14px/1.8 ui-monospace,Consolas,monospace;margin:0 0 16px}
+.tech{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.tech span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 14px;font-weight:700;font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:0 22px}
+summary{cursor:pointer;font:700 17px Sora;padding:18px 0;list-style:none;display:flex;justify-content:space-between}
+summary::after{content:"+";font-size:22px;color:var(--blue)}details[open] summary::after{content:"–"}
+details p{margin:0 0 18px;color:var(--mut)}
+.faq{max-width:760px}
+footer{background:#12071f;color:#b09ccf;padding:48px 0 40px;font-size:15px}
+footer .w{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:30px}
+footer h4{color:#fff;margin:0 0 10px;font:700 15px Sora}footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#fff}
+footer .c{grid-column:1/-1;border-top:1px solid #2e1650;padding-top:20px;font-size:13.5px}
+@media(max-width:900px){.row,.dl,.two{grid-template-columns:1fr}.row.rev .txt{order:0}.flow{grid-template-columns:1fr 1fr;gap:36px 10px}.flow>div::before{display:none}.strip .w{grid-template-columns:1fr 1fr}.nav nav a.h{display:none}.dl{padding:32px 24px}footer .w{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.app{grid-template-columns:1fr}.side{display:none}.stats{grid-template-columns:1fr 1fr 1fr}.cols{grid-template-columns:1fr}.flow{grid-template-columns:1fr}section{padding:64px 0}.hero{padding-top:52px}.nav nav{gap:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* light, download-site theme */
+:root{--navy:#fff;--blue:#e8460f;--bg:#fff;--card:#fff;--ink:#1d1d22;--mut:#5f6270;--line:#e6e7ec}
+header.nav{background:rgba(255,255,255,.94);color:var(--ink);border-bottom:1px solid var(--line)}
+.logo{color:var(--ink)}.nav nav a{color:var(--mut)}.nav nav a:hover{color:var(--ink)}
+.btn{color:#fff!important;box-shadow:0 8px 22px -8px rgba(232,70,15,.55)}
+.btn svg{fill:#fff}
+.btn.line{color:var(--ink)!important;border-color:#cfd1d9;background:#fff}
+.hero{background:radial-gradient(circle at 85% 0,#ffe4d6,transparent 45%),radial-gradient(circle at 8% 15%,#fff0d6,transparent 40%),#fff;color:var(--ink)}
+.pill{background:#fff;border-color:var(--line);color:var(--mut)}
+.hero h1 em{color:var(--blue)}
+.hero p.lead,.hero .meta{color:var(--mut)}
+.win{background:#fafafb;color:#1d1d22;box-shadow:0 30px 80px -20px rgba(60,30,10,.28),0 0 0 1px var(--line)}
+.tb{background:#eceef3;color:var(--mut)}.tb i{background:#cfd2db}
+.side{background:#f1f2f6;color:var(--mut)}.side .on{background:#fff;color:var(--blue);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.stat,.pan{border-color:var(--line)}.stat span{color:var(--mut)}.ev li{border-bottom-color:#f0f1f4}.ev time{color:#8b8f9c}
+.mini,.ui .f .a,.dlg .bt .p,.flow .n{color:#fff}
+.strip{background:#fff6f0;color:var(--ink);border-block:1px solid #ffe3d4}.strip b{color:var(--blue)}.strip span{color:var(--mut)}
+.how{background:#f6f6f9;color:var(--ink)}.how .head p,.flow p{color:var(--mut)}.flow>div::before{background:#dcdde4}
+.dl{background:#fff4ee;color:var(--ink);background-image:none;border:1px solid #ffe0d0}.dl p{color:var(--mut)}
+td{border-bottom-color:#f3d9cb}td:first-child{color:var(--mut)}
+pre{background:#1d1d22;color:#f1f1f4}
+footer{background:#f6f6f9;color:var(--mut);border-top:1px solid var(--line)}footer h4{color:var(--ink)}footer a:hover{color:var(--ink)}footer .c{border-top-color:var(--line)}
+
+/* motion + extras */
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+@keyframes ring{0%{transform:translate(-50%,-50%) scale(.15);opacity:.5}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+@keyframes fl{50%{transform:translateY(-12px)}}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+@keyframes nudge{0%,80%,100%{transform:none}88%{transform:scale(1.12)}94%{transform:scale(.97)}}
+@keyframes lit{0%,55%,100%{background:#ffe9e0;color:#b33a14}10%,35%{background:var(--blue);color:#fff}}
+.hero h1{animation:up .8s both}.hero .lead{animation:up .8s .12s both}.hero .rot{animation:up .8s .22s both}.hero .cta{animation:up .8s .32s both}.hero .win{animation:up 1s .5s both}
+.rings{position:absolute;left:50%;top:230px;width:1500px;height:1500px;pointer-events:none}
+.rings i{position:absolute;left:0;top:0;width:100%;height:100%;border:2px solid var(--blue);border-radius:50%;opacity:0;animation:ring 9s linear infinite}
+.rings i:nth-child(2){animation-delay:3s}.rings i:nth-child(3){animation-delay:6s}
+.hero .w{position:relative;z-index:1}
+.rot{font-size:19px;margin:-12px 0 28px;color:var(--mut)}
+.rot b{color:var(--blue);display:inline-block;min-width:8em;transition:opacity .3s}
+.fl{position:absolute;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:700;box-shadow:0 16px 40px -14px rgba(60,30,10,.3);animation:fl 5s ease-in-out infinite;text-align:left;z-index:2}
+.fl small{display:block;font-weight:400;color:var(--mut)}
+.f1{left:-30px;bottom:300px}.f2{right:-30px;bottom:200px;animation-delay:1.6s}.f3{left:-10px;bottom:110px;animation-delay:3s}
+.btn{position:relative;overflow:hidden}
+.btn:not(.line)::after{content:"";position:absolute;top:0;left:-60%;width:35%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);animation:shine 3.6s infinite}
+.mini{animation:nudge 3s infinite}
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}
+.js .rv.in{opacity:1;transform:none}
+.flow>div::before{transform:scaleX(0);transform-origin:left;transition:transform .9s .4s}.flow>div.in::before{transform:scaleX(1)}
+.flow .n{transition:transform .5s .2s cubic-bezier(.3,1.8,.5,1)}.js .flow>div:not(.in) .n{transform:scale(.4)}
+.calc{padding:72px 0 0}
+.cbox{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:22px;padding:44px;box-shadow:0 30px 70px -40px rgba(60,30,10,.35)}
+.cbox h2{font-size:clamp(26px,3.6vw,38px);font-weight:800}.cbox p{color:var(--mut)}
+.ctl label{display:flex;flex-wrap:wrap;justify-content:space-between;font-weight:700;margin-bottom:18px;gap:6px}.ctl label b{color:var(--blue)}
+.ctl input{width:100%;accent-color:var(--blue)}
+.res{display:flex;align-items:baseline;gap:12px;margin-top:6px}.res span{font:800 clamp(52px,8vw,84px)/1 Sora,sans-serif;color:var(--blue)}.res small{font-size:18px;color:var(--mut)}
+.ctl .fine{font-size:14px;margin:8px 0 0}
+.ucs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.uc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;transition:transform .25s,box-shadow .25s,border-color .25s}
+.uc:hover{transform:translateY(-6px)!important;box-shadow:0 22px 40px -22px rgba(232,70,15,.5);border-color:#ffc4aa}
+.uc h3{font-size:19px;margin-bottom:12px}.uc p{margin:10px 0 0;color:var(--mut);font-size:14.5px}
+.uc .chip{animation:lit 4.5s infinite}.uc .chip:nth-child(3){animation-delay:.6s}.uc .chip:nth-child(5){animation-delay:1.2s}
+.step{transition:background .3s,border-color .3s}.ui .step.done{border-color:#18a56a;background:#eefaf3}.ui .step.done em{color:#18a56a;font-weight:700}
+.dlg .bt button{font:700 13px Manrope,sans-serif;padding:6px 14px;border-radius:7px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer;animation:nudge 3s infinite}
+.hint{margin:10px 0 0;font-size:13px;color:var(--blue);font-weight:700}
+.sbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:16px;align-items:center;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .4s}
+.sbar.on{transform:none}
+@media(max-width:1180px){.fl{display:none}}
+@media(max-width:900px){.cbox{grid-template-columns:1fr;padding:28px}.ucs{grid-template-columns:1fr 1fr}.rings{top:160px}}
+@media(max-width:560px){.ucs{grid-template-columns:1fr}.sbar span{display:none}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="w">
+  <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="3.5" fill="#ffb547"/><path d="M9 9a10 10 0 0 0 0 14M23 9a10 10 0 0 1 0 14M5 5a16 16 0 0 0 0 22M27 5a16 16 0 0 1 0 22" fill="none" stroke="#ff6a3d" stroke-width="2.4" stroke-linecap="round"/></svg>Silent Signals</a>
+  <nav><a class="h" href="#features">Features</a><a class="h" href="#how">How it works</a><a class="h" href="#privacy">Privacy</a><a class="h" href="#faq">FAQ</a><a class="btn sm" href="#download">Download</a></nav>
+</div></header>
+
+<main id="top">
+<div class="hero"><div class="rings"><i></i><i></i><i></i></div><div class="w">
+  <span class="pill"><i class="dot"></i>Local-first · Works offline · Windows 11</span>
+  <h1>Stop repeating <em>yourself.</em></h1>
+  <p class="lead">Silent Signals notices the apps and files you open in the same order every day, and turns them into workflows you approve and run in one click.</p>
+  <p class="rot">Automate your <b id="rw">morning report</b></p>
+  <div class="cta">
+    <a class="btn" href="https://github.com/AnirudhSingh1245/silent-signals/releases/latest/download/SilentSignals-Windows.zip"><svg viewBox="0 0 24 24"><path d="M2 4.5l8.5-1.2v8.2H2zM11.5 3.1L22 1.5v10H11.5zM2 12.5h8.5v8.2L2 19.5zM11.5 12.5H22v10l-10.5-1.6z"/></svg>Download for Windows</a>
+    <a class="btn line" href="https://github.com/AnirudhSingh1245/silent-signals">View on GitHub</a>
+  </div>
+  <p class="meta">Java runtime included. Nothing else to install.</p>
+
+  <div class="fl f1">Pattern found<small>Outlook → Excel → report.xlsx</small></div><div class="fl f2">Workflow saved<small>Opens 3 things in one click</small></div><div class="fl f3">Monitoring on<small>Only what you allow</small></div>
+  <div class="win" role="img" aria-label="Silent Signals dashboard showing activity stats, recent events and a detected pattern">
+    <div class="tb"><i></i><i></i><i></i><span>Silent Signals</span><b><i class="dot" style="width:8px;height:8px"></i>Monitoring on</b></div>
+    <div class="app">
+      <div class="side"><div class="on">Dashboard</div><div>Timeline</div><div>Patterns</div><div>Workflows</div><div>Settings</div></div>
+      <div class="main">
+        <div class="stats"><div class="stat"><b>248</b><span>Events today</span></div><div class="stat"><b>5</b><span>Patterns found</span></div><div class="stat"><b>3</b><span>Saved workflows</span></div></div>
+        <div class="cols">
+          <div class="pan"><h4>Recent events</h4><ul class="ev" id="ev"></ul></div>
+          <div class="pan"><h4>Suggestion</h4><span class="tag">Seen 4 times this week</span>
+            <div class="chips"><span class="chip">Outlook</span><span class="arr">→</span><span class="chip">Excel</span><span class="arr">→</span><span class="chip">report.xlsx</span></div>
+            <span class="mini">Create workflow</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<div class="strip"><div class="w">
+  <div><b>Opt-in</b><span>Off until you say yes</span></div>
+  <div><b>On your PC</b><span>Stored in local SQLite</span></div>
+  <div><b>No uploads</b><span>Built to work offline</span></div>
+  <div><b>You confirm</b><span>Every run needs approval</span></div>
+</div></div>
+
+<section class="calc"><div class="w"><div class="cbox rv">
+ <div><h2>How much time do your routines really take?</h2><p>Move the sliders. This is the time you spend opening the same apps and files, again and again.</p></div>
+ <div class="ctl"><label>Times a day <b id="v1">5</b><input id="r1" type="range" min="1" max="20" value="5" aria-label="Times a day"></label>
+ <label>Minutes each time <b id="v2">2</b><input id="r2" type="range" min="1" max="10" value="2" aria-label="Minutes each time"></label>
+ <div class="res"><span id="hrs">37</span><small>hours a year</small></div><p class="fine" id="days"></p></div></div></div></section>
+<section id="features"><div class="w">
+  <div class="head"><h2>See your routines. Automate the ones that matter.</h2><p>Everything you need to understand your habits and act on them, without handing over control.</p></div>
+
+  <div class="row"><div class="txt"><h3>A timeline of what you actually do</h3><p>Every recorded application launch and file event is listed in order. Filter and search to see exactly what Silent Signals has noticed.</p><ul><li>Application launches and file-system events</li><li>Filter by type, search by name</li><li>Pause or resume monitoring any time</li></ul></div>
+  <div class="ui"><div class="f"><span class="a">All</span><span>Apps</span><span>Files</span><span>Search…</span></div>
+    <div class="r"><span class="t">09:10</span>Application opened · Outlook</div><div class="r"><span class="t">09:11</span>Application opened · Excel</div><div class="r"><span class="t">09:11</span>File opened · report.xlsx</div><div class="r"><span class="t">09:48</span>File modified · notes.txt</div></div></div>
+
+  <div class="row rev"><div class="txt"><h3>Patterns you can explain</h3><p>Detection is rule-based, not a black box. When the same sequence keeps showing up, Silent Signals suggests it, and you can see why.</p><ul><li>Finds recurring activity sequences</li><li>Suggestions on your dashboard</li><li>Nothing is created until you approve</li></ul></div>
+  <div class="ui"><div class="pan" style="background:var(--bg);border-color:var(--line);color:var(--ink)"><span class="tag">Seen 4 times this week</span><div class="chips"><span class="chip">Outlook</span><span class="arr">→</span><span class="chip">Excel</span><span class="arr">→</span><span class="chip">report.xlsx</span></div><span class="mini">Create workflow</span></div>
+    <div class="pan" style="margin-top:10px;background:var(--bg);border-color:var(--line);color:var(--ink)"><span class="tag">Seen 3 times this week</span><div class="chips"><span class="chip">Chrome</span><span class="arr">→</span><span class="chip">VS Code</span><span class="arr">→</span><span class="chip">Terminal</span></div><span class="mini">Create workflow</span></div></div></div>
+
+  <div class="row" style="margin-bottom:0"><div class="txt"><h3>Workflows that ask first</h3><p>Build, edit and reorder workflows. Before anything runs you see a preview of every action and confirm it.</p><ul><li>Opens applications and files, in your order</li><li>No shell commands, ever</li><li>Visual workflow map on the dashboard</li></ul></div>
+  <div class="ui"><div class="step">1 · Open Outlook<em>app</em></div><div class="step">2 · Open Excel<em>app</em></div><div class="step">3 · Open report.xlsx<em>file</em></div>
+    <div class="dlg"><b>Run “Morning report”?</b><br><span style="color:var(--mut)">This will open 2 applications and 1 file.</span><div class="bt"><span>Cancel</span><button class="p" id="runbtn" type="button">Run workflow</button></div><p class="hint">Try it: click Run workflow.</p></div></div></div>
+</div></section>
+
+<section id="uses" style="padding-bottom:0"><div class="w"><div class="head"><h2>Routines people repeat all the time</h2><p>Ideas for workflows you could build. Silent Signals suggests the ones it actually sees you repeat.</p></div><div class="ucs"><div class="uc"><h3>Morning report</h3><div class="chips"><span class="chip">Outlook</span><span class="arr">→</span><span class="chip">Excel</span><span class="arr">→</span><span class="chip">report.xlsx</span></div><p>Opens 3 things in one click.</p></div><div class="uc"><h3>Coding setup</h3><div class="chips"><span class="chip">VS Code</span><span class="arr">→</span><span class="chip">Terminal</span><span class="arr">→</span><span class="chip">Chrome</span></div><p>Opens 3 things in one click.</p></div><div class="uc"><h3>Study session</h3><div class="chips"><span class="chip">Notes</span><span class="arr">→</span><span class="chip">textbook.pdf</span><span class="arr">→</span><span class="chip">Chrome</span></div><p>Opens 3 things in one click.</p></div><div class="uc"><h3>Day wrap-up</h3><div class="chips"><span class="chip">Notes</span><span class="arr">→</span><span class="chip">Calendar</span><span class="arr">→</span><span class="chip">timesheet.xlsx</span></div><p>Opens 3 things in one click.</p></div></div></div></section>
+<section class="how" id="how"><div class="w">
+  <div class="head"><h2>How it works</h2><p>Four steps, and you stay in charge of every one of them.</p></div>
+  <div class="flow">
+    <div><div class="n">1</div><h3>Grant consent</h3><p>Choose which applications and folders may be watched. Exclude anything you like.</p></div>
+    <div><div class="n">2</div><h3>Record metadata</h3><p>Names, event types and timestamps go into a database on your computer.</p></div>
+    <div><div class="n">3</div><h3>Detect patterns</h3><p>Rule-based detection spots sequences you repeat and suggests them.</p></div>
+    <div><div class="n">4</div><h3>Approve and run</h3><p>Save a pattern as a workflow, preview it, confirm it, and it opens your apps and files.</p></div>
+  </div>
+</div></section>
+
+<section id="privacy"><div class="w">
+  <div class="head"><h2>Private by design</h2><p>Your activity never leaves your computer. Silent Signals works offline and does not upload or sync anything.</p></div>
+  <div class="two">
+    <div class="box y"><h3>What it records</h3><ul><li>Application names</li><li>File names</li><li>Event types</li><li>Timestamps</li></ul></div>
+    <div class="box n"><h3>What it never records</h3><ul><li>Keystrokes</li><li>Screenshots</li><li>Clipboard contents</li><li>File contents</li></ul></div>
+  </div>
+  <p class="note">Your data is stored at <code>%LOCALAPPDATA%\SilentSignals\silentsignals.db</code>, outside the app folder.</p>
+</div></section>
+
+<section id="download" style="padding-top:0"><div class="w"><div class="dl">
+  <div><h2>Download Silent Signals</h2><p>Get the Windows package, extract the full folder, and double-click <b>SilentSignals.exe</b>.</p>
+    <p><a class="btn" href="https://github.com/AnirudhSingh1245/silent-signals/releases/latest/download/SilentSignals-Windows.zip"><svg viewBox="0 0 24 24"><path d="M2 4.5l8.5-1.2v8.2H2zM11.5 3.1L22 1.5v10H11.5zM2 12.5h8.5v8.2L2 19.5zM11.5 12.5H22v10l-10.5-1.6z"/></svg>SilentSignals-Windows.zip</a></p>
+    <p style="font-size:14px">Older versions are on the <a href="https://github.com/AnirudhSingh1245/silent-signals/releases/latest">Releases page</a>. Keep the <code>exe</code>, <code>app</code> and <code>runtime</code> folders together.</p></div>
+  <table><tr><td>Platform</td><td>Windows 11 (primary target)</td></tr><tr><td>Java</td><td>Bundled, no install needed</td></tr><tr><td>Format</td><td>ZIP with SilentSignals.exe</td></tr><tr><td>Known limits</td><td>Monitoring can vary with Windows permissions, process visibility and file-watcher limits</td></tr><tr><td>Licence</td><td>Not yet added</td></tr></table>
+</div></div></section>
+
+<section style="padding-top:0"><div class="w">
+  <div class="head"><h2>For developers</h2><p>Prefer to build it yourself? You need JDK 21 and Maven 3.9 or later.</p></div>
+  <div class="two"><div><pre>git clone https://github.com/AnirudhSingh1245/silent-signals.git
+cd silent-signals
+mvn clean test
+mvn javafx:run</pre><p style="color:var(--mut);margin:0">Run <code>.\build-release.ps1</code> on Windows to create <code>dist/SilentSignals-Windows.zip</code>.</p></div>
+  <div><p style="color:var(--mut);margin:0">Tests run with JUnit, and GitHub Actions verifies each push on Windows and checks the packaged EXE.</p><div class="tech"><span>Java 21</span><span>JavaFX 21</span><span>SQLite</span><span>Maven</span><span>JUnit 5</span><span>jpackage</span></div></div></div>
+</div></section>
+
+<section id="faq" style="padding-top:0"><div class="w faq">
+  <div class="head"><h2>Questions</h2></div>
+  <details><summary>Do I need to install Java?</summary><p>No. The Windows package includes its own Java runtime. You only need JDK 21 to build from source.</p></details>
+  <details><summary>Does it send my activity anywhere?</summary><p>No. Activity is stored in a local SQLite database and the app is designed to work offline.</p></details>
+  <details><summary>Is it recording everything I do?</summary><p>No. Monitoring stays off until you consent, and it covers only the applications and folders you choose. It saves names, event types and timestamps, never keystrokes, screenshots, clipboard or file contents.</p></details>
+  <details><summary>Can a workflow run commands or change my files?</summary><p>No. Workflows can only open applications and files, and you confirm before each run. There is no shell-command execution.</p></details>
+  <details><summary>Does it run on Mac or Linux?</summary><p>Windows 11 is the primary target. Other operating systems may work but have not been verified.</p></details>
+  <details><summary>Can I reuse or modify the code?</summary><p>The repository has no licence yet, so redistribution and modification are not currently permitted. Issues and suggestions are welcome.</p></details>
+</div></section>
+</main>
+
+<footer><div class="w">
+  <div><a class="logo" href="#top" style="padding:0;margin-bottom:10px">Silent Signals</a>Notice repeated routines. Approve the useful ones. Keep your data at home.</div>
+  <div><h4>Product</h4><a href="#features">Features</a><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#download">Download</a></div>
+  <div><h4>Project</h4><a href="https://github.com/AnirudhSingh1245/silent-signals">Source code</a><a href="https://github.com/AnirudhSingh1245/silent-signals/issues">Report an issue</a><a href="https://github.com/AnirudhSingh1245/silent-signals/releases">Releases</a></div>
+  <div class="c">© 2026 Silent Signals by AnirudhSingh1245. App screens on this page are illustrations.</div>
+</div></footer>
+
+<script>
+(function(){
+  var items=[["Opened Outlook"],["Opened Chrome"],["Opened Excel"],["Opened report.xlsx"],["Modified notes.txt"],["Opened VS Code"],["Opened Terminal"],["Opened budget.xlsx"]];
+  var ul=document.getElementById("ev"),i=0,m=9*60+10;
+  function add(){
+    var t=Math.floor(m/60)+":"+("0"+(m%60)).slice(-2);
+    var li=document.createElement("li");li.innerHTML="<time>"+t+"</time><span>"+items[i%items.length][0]+"</span>";
+    ul.insertBefore(li,ul.firstChild);if(ul.children.length>5)ul.removeChild(ul.lastChild);
+    i++;m+=3;
+  }
+  for(var k=0;k<5;k++)add();
+  if(!matchMedia("(prefers-reduced-motion:reduce)").matches)setInterval(add,2200);
+})();
+</script>
+<div class="sbar" id="sbar"><span><b>Stop repeating yourself.</b> Get Silent Signals for Windows.</span><a class="btn sm" href="https://github.com/AnirudhSingh1245/silent-signals/releases/latest/download/SilentSignals-Windows.zip">Download</a></div>
+<script>
+(function(){
+var d=document,rm=matchMedia("(prefers-reduced-motion:reduce)").matches;d.documentElement.classList.add("js");
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.15});
+d.querySelectorAll(".head,.row,.flow>div,.box,.uc,details,.dl,.cbox").forEach(function(el){el.classList.add("rv");el.style.transitionDelay=(Array.prototype.indexOf.call(el.parentNode.children,el)%4)*90+"ms";io.observe(el)});
+var w=["morning report","coding setup","study session","day wrap-up","weekly review"],wi=0,rw=d.getElementById("rw");
+if(!rm)setInterval(function(){rw.style.opacity=0;setTimeout(function(){wi=(wi+1)%w.length;rw.textContent=w[wi];rw.style.opacity=1},300)},2400);
+var r1=d.getElementById("r1"),r2=d.getElementById("r2"),cur=37,raf;
+function show(n){d.getElementById("hrs").textContent=Math.round(n)}
+function calc(){d.getElementById("v1").textContent=r1.value;d.getElementById("v2").textContent=r2.value;
+var t=r1.value*r2.value*220/60,from=cur,t0=performance.now();cur=t;
+d.getElementById("days").textContent="About "+(t/8).toFixed(1)+" working days a year, based on 220 working days. A rough estimate from your numbers.";
+cancelAnimationFrame(raf);(function f(n){var k=Math.min(1,(n-t0)/500);show(from+(t-from)*k);if(k<1)raf=requestAnimationFrame(f)})(t0)}
+r1.addEventListener("input",calc);r2.addEventListener("input",calc);calc();
+var rb=d.getElementById("runbtn");
+rb.addEventListener("click",function(){var st=d.querySelectorAll(".ui .step");rb.textContent="Running…";
+st.forEach(function(s,i){s.classList.remove("done");setTimeout(function(){s.classList.add("done");s.querySelector("em").textContent="opened ✓"},500*(i+1))});
+setTimeout(function(){rb.textContent="Run again"},500*(st.length+1)+200)});
+var sb=d.getElementById("sbar"),seen=false;
+function upd(){sb.classList.toggle("on",scrollY>700&&!seen)}
+new IntersectionObserver(function(e){seen=e[0].isIntersecting;upd()}).observe(d.getElementById("download"));
+addEventListener("scroll",upd,{passive:true});
+})();
+</script>
+</body>
+</html>
